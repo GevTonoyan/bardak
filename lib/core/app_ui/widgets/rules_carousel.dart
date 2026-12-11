@@ -1,6 +1,7 @@
 import 'package:bardak/core/app_ui/widgets/app_button/app_button.dart';
 import 'package:bardak/core/app_ui/widgets/app_icon_button.dart';
 import 'package:bardak/core/app_ui/widgets/app_spacings.dart';
+import 'package:bardak/core/app_ui/widgets/page_dots.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/text_with_border.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
@@ -94,7 +95,7 @@ class _RulesCarouselState extends State<RulesCarousel> {
                     _RulePage(step: widget.steps[index]),
               ),
             ),
-            _PageDots(count: widget.steps.length, activeIndex: _index),
+            PageDots(count: widget.steps.length, activeIndex: _index),
             height30,
             Padding(
               padding: .fromLTRB(20, 0, 20, 20 + bottomInset),
@@ -152,38 +153,6 @@ class _RulePage extends StatelessWidget {
           height40,
         ],
       ),
-    );
-  }
-}
-
-/// Row of dots tracking carousel progress; the active one stretches wider and
-/// brighter.
-class _PageDots extends StatelessWidget {
-  const _PageDots({required this.count, required this.activeIndex});
-
-  final int count;
-  final int activeIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Row(
-      mainAxisAlignment: .center,
-      children: [
-        for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-            margin: const .symmetric(horizontal: 4),
-            height: 8,
-            width: i == activeIndex ? 24 : 8,
-            decoration: BoxDecoration(
-              color: i == activeIndex ? colors.white : colors.white30,
-              borderRadius: .circular(4),
-            ),
-          ),
-      ],
     );
   }
 }

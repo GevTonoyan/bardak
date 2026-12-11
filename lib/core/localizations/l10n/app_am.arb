@@ -260,5 +260,16 @@
   "feedback": "Հետադարձ կապ",
   "feedback_email_error": "No email app found. Please send feedback to bardak.support@gmail.com",
   "rateApp": "Գնահատե՛ք մեզ",
-  "rateApp_error": "Չհաջողվեց բացել հավելվածների խանութը:"
+  "rateApp_error": "Չհաջողվեց բացել հավելվածների խանութը:",
+  "onboarding_skip": "Բաց թողնել",
+  "onboarding_next": "Հաջորդը",
+  "onboarding_start": "Խաղա՛նք",
+  "onboarding_welcomeTitle": "Բարի գալուստ Bardak",
+  "onboarding_welcomeDescription": "Ընտրե՛ք լեզուն",
+  "onboarding_gamesTitle": "Չորս խաղ՝ մեկ հավելվածում",
+  "onboarding_gamesDescription": "Գուշակե՛ք բառեր, գտե՛ք լրտեսին, լուծե՛ք սուդոկու և խորտակե՛ք նավեր։",
+  "onboarding_themesTitle": "Ընտրե՛ք ձեր գույնը",
+  "onboarding_themesDescription": "Ընտրե՛ք գունային թեմա․ այն միշտ կարող եք փոխել Կարգավորումներում։",
+  "onboarding_rulesTitle": "Խաղը նո՞ր է ձեզ համար",
+  "onboarding_rulesDescription": "Ամեն խաղ ունի իր կանոնները․ բացե՛ք դրանք ցանկացած պահի։"
 }

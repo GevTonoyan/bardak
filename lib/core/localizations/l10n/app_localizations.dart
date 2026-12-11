@@ -1323,6 +1323,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Oops! We couldn\'t open the App Store right now.'**
   String get rateApp_error;
+
+  /// No description provided for @onboarding_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboarding_skip;
+
+  /// No description provided for @onboarding_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboarding_next;
+
+  /// No description provided for @onboarding_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play!'**
+  String get onboarding_start;
+
+  /// No description provided for @onboarding_welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Bardak!'**
+  String get onboarding_welcomeTitle;
+
+  /// No description provided for @onboarding_welcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboarding_welcomeDescription;
+
+  /// No description provided for @onboarding_gamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Four games, one app'**
+  String get onboarding_gamesTitle;
+
+  /// No description provided for @onboarding_gamesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Guess words, catch the spy, solve puzzles and sink ships.'**
+  String get onboarding_gamesDescription;
+
+  /// No description provided for @onboarding_themesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get onboarding_themesTitle;
+
+  /// No description provided for @onboarding_themesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color theme — you can change it anytime in Settings.'**
+  String get onboarding_themesDescription;
+
+  /// No description provided for @onboarding_rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New to a game?'**
+  String get onboarding_rulesTitle;
+
+  /// No description provided for @onboarding_rulesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every game has its own rules — open them anytime before you start.'**
+  String get onboarding_rulesDescription;
 }
 
 class _AppLocalizationsDelegate

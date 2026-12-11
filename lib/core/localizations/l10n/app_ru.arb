@@ -259,5 +259,16 @@
   "feedback": "Обратная связь",
   "feedback_email_error": "Почтовое приложение не найдено. Напишите нам на bardak.support@gmail.com",
   "rateApp": "Оцените нас",
-  "rateApp_error": "Ой! Не удалось открыть магазин приложений."
+  "rateApp_error": "Ой! Не удалось открыть магазин приложений.",
+  "onboarding_skip": "Пропустить",
+  "onboarding_next": "Далее",
+  "onboarding_start": "Играем!",
+  "onboarding_welcomeTitle": "Добро пожаловать в Bardak!",
+  "onboarding_welcomeDescription": "Выберите язык",
+  "onboarding_gamesTitle": "Четыре игры в одном приложении",
+  "onboarding_gamesDescription": "Угадывайте слова, ищите шпиона, решайте судоку и топите корабли.",
+  "onboarding_themesTitle": "Выберите свой стиль",
+  "onboarding_themesDescription": "Выберите цветовую тему — её всегда можно сменить в настройках.",
+  "onboarding_rulesTitle": "Не знаете правил?",
+  "onboarding_rulesDescription": "У каждой игры свои правила — откройте их в любой момент."
 }

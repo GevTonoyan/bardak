@@ -689,4 +689,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rateApp_error => 'Ой! Не удалось открыть магазин приложений.';
+
+  @override
+  String get onboarding_skip => 'Пропустить';
+
+  @override
+  String get onboarding_next => 'Далее';
+
+  @override
+  String get onboarding_start => 'Играем!';
+
+  @override
+  String get onboarding_welcomeTitle => 'Добро пожаловать в Bardak!';
+
+  @override
+  String get onboarding_welcomeDescription => 'Выберите язык';
+
+  @override
+  String get onboarding_gamesTitle => 'Четыре игры в одном приложении';
+
+  @override
+  String get onboarding_gamesDescription =>
+      'Угадывайте слова, ищите шпиона, решайте судоку и топите корабли.';
+
+  @override
+  String get onboarding_themesTitle => 'Выберите свой стиль';
+
+  @override
+  String get onboarding_themesDescription =>
+      'Выберите цветовую тему — её всегда можно сменить в настройках.';
+
+  @override
+  String get onboarding_rulesTitle => 'Не знаете правил?';
+
+  @override
+  String get onboarding_rulesDescription =>
+      'У каждой игры свои правила — откройте их в любой момент.';
 }

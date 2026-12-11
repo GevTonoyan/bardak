@@ -682,4 +682,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rateApp_error =>
       'Oops! We couldn\'t open the App Store right now.';
+
+  @override
+  String get onboarding_skip => 'Skip';
+
+  @override
+  String get onboarding_next => 'Next';
+
+  @override
+  String get onboarding_start => 'Let\'s play!';
+
+  @override
+  String get onboarding_welcomeTitle => 'Welcome to Bardak!';
+
+  @override
+  String get onboarding_welcomeDescription => 'Choose your language';
+
+  @override
+  String get onboarding_gamesTitle => 'Four games, one app';
+
+  @override
+  String get onboarding_gamesDescription =>
+      'Guess words, catch the spy, solve puzzles and sink ships.';
+
+  @override
+  String get onboarding_themesTitle => 'Make it yours';
+
+  @override
+  String get onboarding_themesDescription =>
+      'Pick a color theme — you can change it anytime in Settings.';
+
+  @override
+  String get onboarding_rulesTitle => 'New to a game?';
+
+  @override
+  String get onboarding_rulesDescription =>
+      'Every game has its own rules — open them anytime before you start.';
 }
