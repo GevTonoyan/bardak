@@ -283,5 +283,16 @@
   "feedback": "Feedback",
   "feedback_email_error": "No email app found. Please send feedback to bardak.support@gmail.com",
   "rateApp": "Rate Us",
-  "rateApp_error": "Oops! We couldn't open the App Store right now."
+  "rateApp_error": "Oops! We couldn't open the App Store right now.",
+  "onboarding_skip": "Skip",
+  "onboarding_next": "Next",
+  "onboarding_start": "Let's play!",
+  "onboarding_welcomeTitle": "Welcome to Bardak!",
+  "onboarding_welcomeDescription": "Choose your language",
+  "onboarding_gamesTitle": "Four games, one app",
+  "onboarding_gamesDescription": "Guess words, catch the spy, solve puzzles and sink ships.",
+  "onboarding_themesTitle": "Make it yours",
+  "onboarding_themesDescription": "Pick a color theme — you can change it anytime in Settings.",
+  "onboarding_rulesTitle": "New to a game?",
+  "onboarding_rulesDescription": "Every game has its own rules — open them anytime before you start."
 }

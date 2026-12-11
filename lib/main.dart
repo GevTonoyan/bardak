@@ -22,6 +22,8 @@ import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_event.dart';
 import 'package:bardak/features/games/spy/spy_settings/presentation/bloc/spy_settings_bloc.dart';
 import 'package:bardak/features/games/sudoku/sudoku_settings/presentation/bloc/sudoku_settings_bloc.dart';
+import 'package:bardak/features/onboarding/domain/usecases/is_onboarding_completed_usecase.dart';
+import 'package:bardak/features/onboarding/presentation/ui/onboarding_screen.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_state.dart';
@@ -67,7 +69,11 @@ void main() async {
   // An invite link that launched the app opens straight on its screen.
   final initialLink = await appLinks.getInitialLink();
   appRouter = createAppRouter(
-    initialLocation: initialLocationFor(initialLink) ?? SplashScreen.routePath,
+    initialLocation:
+        initialLocationFor(initialLink) ??
+        (sl<IsOnboardingCompletedUseCase>()()
+            ? SplashScreen.routePath
+            : OnboardingScreen.routePath),
   );
   // Listens for the app's whole life, so it is never cancelled.
   listenToInviteLinks(appRouter, appLinks: appLinks, initialLink: initialLink);

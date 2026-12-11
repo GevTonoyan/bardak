@@ -680,4 +680,40 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get rateApp_error => 'Չհաջողվեց բացել հավելվածների խանութը:';
+
+  @override
+  String get onboarding_skip => 'Բաց թողնել';
+
+  @override
+  String get onboarding_next => 'Հաջորդը';
+
+  @override
+  String get onboarding_start => 'Խաղա՛նք';
+
+  @override
+  String get onboarding_welcomeTitle => 'Բարի գալուստ Bardak';
+
+  @override
+  String get onboarding_welcomeDescription => 'Ընտրե՛ք լեզուն';
+
+  @override
+  String get onboarding_gamesTitle => 'Չորս խաղ՝ մեկ հավելվածում';
+
+  @override
+  String get onboarding_gamesDescription =>
+      'Գուշակե՛ք բառեր, գտե՛ք լրտեսին, լուծե՛ք սուդոկու և խորտակե՛ք նավեր։';
+
+  @override
+  String get onboarding_themesTitle => 'Ընտրե՛ք ձեր գույնը';
+
+  @override
+  String get onboarding_themesDescription =>
+      'Ընտրե՛ք գունային թեմա․ այն միշտ կարող եք փոխել Կարգավորումներում։';
+
+  @override
+  String get onboarding_rulesTitle => 'Խաղը նո՞ր է ձեզ համար';
+
+  @override
+  String get onboarding_rulesDescription =>
+      'Ամեն խաղ ունի իր կանոնները․ բացե՛ք դրանք ցանկացած պահի։';
 }

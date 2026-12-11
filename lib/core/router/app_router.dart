@@ -63,6 +63,8 @@ import 'package:bardak/features/games/sudoku/sudoku_rules/presentation/ui/sudoku
 import 'package:bardak/features/games/sudoku/sudoku_settings/domain/usecases/get_sudoku_settings_usecase.dart';
 import 'package:bardak/features/games/sudoku/sudoku_settings/presentation/ui/sudoku_settings_screen.dart';
 import 'package:bardak/features/home/presentation/ui/home_screen.dart';
+import 'package:bardak/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:bardak/features/onboarding/presentation/ui/onboarding_screen.dart';
 import 'package:bardak/features/settings/presentation/ui/settings_screen.dart';
 import 'package:bardak/features/splash/presentation/splash_screen.dart';
 import 'package:bardak/features/themes/presentation/ui/themes_screen.dart';
@@ -94,8 +96,23 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
       parentNavigatorKey: rootNavigatorKey,
       path: SplashScreen.routePath,
       name: SplashScreen.routePath,
+      // No transition: onboarding fades out to the same gradient first.
       pageBuilder: (context, state) =>
-          const MaterialPage(child: SplashScreen()),
+          const NoTransitionPage(child: SplashScreen()),
+    ),
+    GoRoute(
+      parentNavigatorKey: rootNavigatorKey,
+      path: OnboardingScreen.routePath,
+      name: OnboardingScreen.routePath,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: BlocProvider(
+          create: (_) => sl<OnboardingBloc>(),
+          child: const OnboardingScreen(),
+        ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
     ),
     GoRoute(
       parentNavigatorKey: rootNavigatorKey,

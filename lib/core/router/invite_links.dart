@@ -7,6 +7,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entiti
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/ui/sea_battle_join_room_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/presentation/ui/sea_battle_settings_screen.dart';
 import 'package:bardak/features/home/presentation/ui/home_screen.dart';
+import 'package:bardak/features/onboarding/presentation/ui/onboarding_screen.dart';
 import 'package:bardak/features/splash/presentation/splash_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -72,6 +73,7 @@ StreamSubscription<Uri> listenToInviteLinks(
 
 /// Screens an invite may replace without asking, as nothing is lost.
 const Set<String> _screensSafeToLeave = {
+  OnboardingScreen.routePath,
   SplashScreen.routePath,
   HomeScreen.routePath,
   '${HomeScreen.routePath}/${SeaBattleSettingsScreen.routePath}',
