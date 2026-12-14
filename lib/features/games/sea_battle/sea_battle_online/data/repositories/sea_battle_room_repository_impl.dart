@@ -4,6 +4,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sou
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/exceptions/sea_battle_room_exception.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/repositories/sea_battle_room_repository.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 /// Passes room actions to the remote data source, turning its Firebase
 /// and network exceptions into [SeaBattleRoomException]s. [Error]s are
@@ -55,10 +56,13 @@ class SeaBattleRoomRepositoryImpl implements SeaBattleRoomRepository {
     }
   }
 
-  /// Room failures pass through; anything else from Firebase or the
-  /// network means the server could not be reached.
-  static SeaBattleRoomException _toRoomException(Exception error) =>
-      error is SeaBattleRoomException
-      ? error
-      : SeaBattleRoomException(.connection, cause: error);
+  static SeaBattleRoomException _toRoomException(Exception error) {
+    if (error is SeaBattleRoomException) return error;
+    // The database rules refused the action — the room is gone or
+    // taken, not unreachable.
+    if (error is FirebaseException && error.code == 'permission-denied') {
+      return SeaBattleRoomException(.notFound, cause: error);
+    }
+    return SeaBattleRoomException(.connection, cause: error);
+  }
 }
