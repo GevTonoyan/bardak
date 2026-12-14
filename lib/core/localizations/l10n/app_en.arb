@@ -128,6 +128,7 @@
   "sea_battle_victory": "Victory!",
   "sea_battle_defeat": "Defeat",
   "sea_battle_victory_subtitle": "You sank the whole enemy fleet",
+  "sea_battle_forfeit_subtitle": "Your opponent left the battle",
   "sea_battle_defeat_subtitle": "The enemy sank your fleet",
   "sea_battle_accuracy": "Accuracy",
   "sea_battle_shots": "Shots",

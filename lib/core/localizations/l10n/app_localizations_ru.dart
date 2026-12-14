@@ -269,6 +269,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sea_battle_victory_subtitle => 'Вы потопили весь флот соперника';
 
   @override
+  String get sea_battle_forfeit_subtitle => 'Ваш соперник покинул бой';
+
+  @override
   String get sea_battle_defeat_subtitle => 'Соперник потопил ваш флот';
 
   @override

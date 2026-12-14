@@ -27,6 +27,9 @@ class SeaBattleRemoteOpponentRepositoryImpl
 
   final SeaBattleRemoteOpponentDataSource _remoteDataSource;
 
+  @override
+  bool get isConnected => _remoteDataSource.isConnected;
+
   /// Shots fired so far by both players: the number of the next one.
   int _shotCount = 0;
 
@@ -107,12 +110,17 @@ class SeaBattleRemoteOpponentRepositoryImpl
   /// The room's rules refuse everything once it is deleted, which only a
   /// player leaving does; anything else means the server could not be
   /// reached.
-  static SeaBattleOpponentException _toOpponentException(Exception error) =>
+  static SeaBattleOpponentException _toOpponentException(
+    Exception error,
+  ) =>
       switch (error) {
         SeaBattleOpponentException() => error,
         FirebaseException(code: _permissionDenied) =>
           SeaBattleOpponentException(.left, cause: error),
-        _ => SeaBattleOpponentException(.connection, cause: error),
+        TimeoutException() =>
+          SeaBattleOpponentException(.left, cause: error),
+        _ =>
+          SeaBattleOpponentException(.connection, cause: error),
       };
 
   static const _permissionDenied = 'permission-denied';

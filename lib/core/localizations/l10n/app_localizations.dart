@@ -574,6 +574,12 @@ abstract class AppLocalizations {
   /// **'You sank the whole enemy fleet'**
   String get sea_battle_victory_subtitle;
 
+  /// No description provided for @sea_battle_forfeit_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent left the battle'**
+  String get sea_battle_forfeit_subtitle;
+
   /// No description provided for @sea_battle_defeat_subtitle.
   ///
   /// In en, this message translates to:

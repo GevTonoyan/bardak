@@ -262,6 +262,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sea_battle_victory_subtitle => 'You sank the whole enemy fleet';
 
   @override
+  String get sea_battle_forfeit_subtitle => 'Your opponent left the battle';
+
+  @override
   String get sea_battle_defeat_subtitle => 'The enemy sank your fleet';
 
   @override

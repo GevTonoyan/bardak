@@ -47,6 +47,9 @@ abstract interface class SeaBattleRemoteOpponentDataSource {
 
   /// Deletes the room, which ends the battle for the opponent too.
   Future<void> leaveBattle(String code);
+
+  /// Whether this device has a live connection to Firebase.
+  bool get isConnected;
 }
 
 class SeaBattleRemoteOpponentDataSourceImpl
@@ -54,10 +57,21 @@ class SeaBattleRemoteOpponentDataSourceImpl
   SeaBattleRemoteOpponentDataSourceImpl({
     required this._database,
     required this._auth,
-  });
+  }) {
+    _database.ref('.info/connected').onValue.listen(
+      (event) {
+        _isConnected = event.snapshot.value == true;
+      },
+    );
+  }
 
   final FirebaseDatabase _database;
   final FirebaseAuth _auth;
+
+  bool _isConnected = true;
+
+  @override
+  bool get isConnected => _isConnected;
 
   static const _roomsPath = 'sea_battle_rooms';
   static const _shotsKey = 'shots';
@@ -71,6 +85,9 @@ class SeaBattleRemoteOpponentDataSourceImpl
   /// How long the opponent may be disconnected, as on a train going
   /// through a tunnel, before they count as gone.
   static const _absenceGrace = Duration(seconds: 20);
+
+  /// How long to wait for data at a Firebase ref before giving up.
+  static const _waitTimeout = Duration(seconds: 30);
 
   static const _byKey = 'by';
   static const _rowKey = 'row';
@@ -225,7 +242,9 @@ class SeaBattleRemoteOpponentDataSourceImpl
       final data = event.snapshot.value;
       return data is Map<Object?, Object?> ? parse(data) : null;
     });
-    return (await values.firstWhere((value) => value != null))!;
+    return (await values
+        .firstWhere((value) => value != null)
+        .timeout(_waitTimeout))!;
   }
 
   static ShotResult? _parseResult(Object? value) {

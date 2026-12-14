@@ -114,6 +114,7 @@
   "sea_battle_victory": "Հաղթանակ",
   "sea_battle_defeat": "Պարտություն",
   "sea_battle_victory_subtitle": "Դուք խորտակեցիք մրցակցի ամբողջ նավատորմը",
+  "sea_battle_forfeit_subtitle": "Ձեր մրցակիցը լքեց մարտը",
   "sea_battle_defeat_subtitle": "Մրցակիցը խորտակեց ձեր նավատորմը",
   "sea_battle_accuracy": "Ճշգրտություն",
   "sea_battle_shots": "Կրակոցներ",

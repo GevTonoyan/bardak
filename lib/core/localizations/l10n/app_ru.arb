@@ -114,6 +114,7 @@
   "sea_battle_victory": "Победа!",
   "sea_battle_defeat": "Поражение",
   "sea_battle_victory_subtitle": "Вы потопили весь флот соперника",
+  "sea_battle_forfeit_subtitle": "Ваш соперник покинул бой",
   "sea_battle_defeat_subtitle": "Соперник потопил ваш флот",
   "sea_battle_accuracy": "Точность",
   "sea_battle_shots": "Выстрелы",

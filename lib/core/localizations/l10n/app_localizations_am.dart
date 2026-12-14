@@ -263,6 +263,9 @@ class AppLocalizationsAm extends AppLocalizations {
       'Դուք խորտակեցիք մրցակցի ամբողջ նավատորմը';
 
   @override
+  String get sea_battle_forfeit_subtitle => 'Ձեր մրցակիցը լքեց մարտը';
+
+  @override
   String get sea_battle_defeat_subtitle => 'Մրցակիցը խորտակեց ձեր նավատորմը';
 
   @override

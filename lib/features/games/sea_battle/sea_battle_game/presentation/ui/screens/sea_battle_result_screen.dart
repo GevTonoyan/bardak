@@ -23,13 +23,20 @@ import 'package:go_router/go_router.dart';
 
 /// Arguments for [SeaBattleResultScreen].
 class SeaBattleResultArgs {
-  const SeaBattleResultArgs({required this.battle, this.botDifficulty});
+  const SeaBattleResultArgs({
+    required this.battle,
+    this.botDifficulty,
+    this.forfeit = false,
+  });
 
   /// The finished battle.
   final SeaBattleEntity battle;
 
   /// The bot's level; null when the battle was online.
   final SeaBattleBotDifficulty? botDifficulty;
+
+  /// The opponent left before the battle was decided.
+  final bool forfeit;
 
   bool get isOnline => botDifficulty == null;
 }
@@ -51,7 +58,8 @@ class _SeaBattleResultScreenState extends State<SeaBattleResultScreen> {
     duration: const Duration(seconds: 6),
   );
 
-  bool get _isVictory => widget.args.battle.winner == .player;
+  bool get _isVictory =>
+      widget.args.forfeit || widget.args.battle.winner == .player;
 
   @override
   void initState() {
@@ -187,9 +195,11 @@ class _ResultSummary extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          isVictory
-              ? l10n.sea_battle_victory_subtitle
-              : l10n.sea_battle_defeat_subtitle,
+          args.forfeit
+              ? l10n.sea_battle_forfeit_subtitle
+              : isVictory
+                  ? l10n.sea_battle_victory_subtitle
+                  : l10n.sea_battle_defeat_subtitle,
           textAlign: .center,
           style: typography.regular20.copyWith(color: colors.white50),
         ),

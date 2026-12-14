@@ -23,6 +23,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/reposito
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/fire_at_opponent_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_shot_usecase.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/is_player_connected_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/leave_sea_battle_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/report_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/watch_opponent_left_usecase.dart';
@@ -330,6 +331,8 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
                           opponent,
                         ),
                         leaveSeaBattleUseCase: LeaveSeaBattleUseCase(opponent),
+                        isPlayerConnectedUseCase:
+                            IsPlayerConnectedUseCase(opponent),
                         getRandomShotUseCase: sl(),
                         // Online the host has picked who fires first, and
                         // every shot is timed.

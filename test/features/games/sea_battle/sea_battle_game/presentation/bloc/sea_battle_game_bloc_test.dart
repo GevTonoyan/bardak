@@ -15,6 +15,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_random_shot_usecase.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/is_player_connected_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/leave_sea_battle_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/report_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/start_sea_battle_usecase.dart';
@@ -98,6 +99,9 @@ class _FakeOpponent implements SeaBattleOpponentRepository {
       _noMoreShots.completeError(const SeaBattleOpponentException(.left));
     }
   }
+
+  @override
+  bool get isConnected => true;
 }
 
 /// The player's two-cell ship at the top-left.
@@ -161,6 +165,7 @@ void main() {
       getRandomShotUseCase: getRandomShot,
       watchOpponentLeftUseCase: WatchOpponentLeftUseCase(opponent),
       leaveSeaBattleUseCase: LeaveSeaBattleUseCase(opponent),
+      isPlayerConnectedUseCase: IsPlayerConnectedUseCase(opponent),
       turnTimeLimit: turnTimeLimit,
       opponentGrace: opponentGrace,
     );

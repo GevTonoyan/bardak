@@ -31,4 +31,8 @@ abstract interface class SeaBattleOpponentRepository {
 
   /// Leaves the battle, over or not, so the opponent is not kept waiting.
   Future<void> leaveBattle();
+
+  /// Whether this device is connected to the game server.
+  /// Always true for the bot.
+  bool get isConnected;
 }

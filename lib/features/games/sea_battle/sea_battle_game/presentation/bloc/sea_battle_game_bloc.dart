@@ -8,6 +8,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_random_shot_usecase.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/is_player_connected_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/leave_sea_battle_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/report_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/start_sea_battle_usecase.dart';
@@ -39,6 +40,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     required this._getRandomShotUseCase,
     required this._watchOpponentLeftUseCase,
     required this._leaveSeaBattleUseCase,
+    required this._isPlayerConnectedUseCase,
     SeaBattleSide? firstTurn,
     this._turnTimeLimit,
     this._opponentGrace = const Duration(seconds: 10),
@@ -66,6 +68,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
   final GetRandomShotUseCase _getRandomShotUseCase;
   final WatchOpponentLeftUseCase _watchOpponentLeftUseCase;
   final LeaveSeaBattleUseCase _leaveSeaBattleUseCase;
+  final IsPlayerConnectedUseCase _isPlayerConnectedUseCase;
   final Duration? _turnTimeLimit;
 
   /// How long past the opponent's own time limit their shot is waited
@@ -163,11 +166,16 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
 
     await Future<void>.delayed(_opponentGrace);
     if (emit.isDone || isClosed || !state.isPlaying) return;
+    final connected = _isPlayerConnectedUseCase();
     _interrupt(
       emit,
-      const SeaBattleOpponentException(
-        .left,
-        cause: 'No shot came in time from the opponent',
+      SeaBattleOpponentException(
+        connected
+            ? SeaBattleOpponentFailure.left
+            : SeaBattleOpponentFailure.connection,
+        cause: connected
+            ? 'No shot came in time from the opponent'
+            : 'This player lost the connection',
       ),
       StackTrace.current,
     );
