@@ -51,6 +51,9 @@ class _FakeOpponent implements SeaBattleOpponentRepository {
   /// Thrown at the player's next shot, when set.
   SeaBattleOpponentException? failure;
 
+  /// Thrown when the fleet is asked for, when set.
+  SeaBattleOpponentException? revealFailure;
+
   final left = StreamController<void>.broadcast();
   int leaveCount = 0;
   // Not an unhandled error when nobody was waiting for a shot.
@@ -85,6 +88,7 @@ class _FakeOpponent implements SeaBattleOpponentRepository {
   Future<FleetEntity> getOpponentFleet() async {
     reportedBeforeReveal ??= reported.length;
     fleetRequests++;
+    if (revealFailure case final failure?) throw failure;
     return fleet;
   }
 
@@ -110,6 +114,12 @@ final FleetEntity _playerFleet = const FleetEntity().withShip(_playerShip);
 
 /// A full random fleet for the opponent, so sinking all of it wins.
 final FleetEntity _opponentFleet = FleetEntity.random(Random(4));
+
+/// A full player fleet, and the opponent shots that sink all of it.
+final FleetEntity _sinkableFleet = FleetEntity.random(Random(9));
+final List<BoardCoordinate> _sinkingShots = [
+  for (final ship in _sinkableFleet.ships) ...ship.cells,
+];
 
 /// A cell with no ship on [fleet].
 BoardCoordinate _water(FleetEntity fleet, {int skip = 0}) => [
@@ -280,6 +290,48 @@ void main() {
       expect(opponent.reportedBeforeReveal, 20);
     },
   );
+
+  group('settling', () {
+    /// A battle the opponent wins by sinking the whole player fleet.
+    Future<SeaBattleGameBloc> lose(_FakeOpponent Function() opponent) async {
+      final bloc = buildBloc(
+        opponent(),
+        firstShooter: .opponent,
+        playerFleet: _sinkableFleet,
+      );
+      await pumpEventQueue(times: 200);
+      return bloc;
+    }
+
+    test('a battle is not settled while it is played', () async {
+      final bloc = buildBloc(_FakeOpponent(fleet: _opponentFleet));
+      await pumpEventQueue();
+
+      expect(bloc.state.isSettled, isFalse);
+    });
+
+    test('a battle settles once the opponent fleet is revealed', () async {
+      final bloc = await lose(
+        () => _FakeOpponent(fleet: _opponentFleet, shots: _sinkingShots),
+      );
+
+      expect(bloc.state.battle.opponentBoard.fleet, _opponentFleet);
+      expect(bloc.state.isSettled, isTrue);
+    });
+
+    test('a battle settles even when the reveal fails', () async {
+      final bloc = await lose(
+        () =>
+            _FakeOpponent(fleet: _opponentFleet, shots: _sinkingShots)
+              ..revealFailure = const SeaBattleOpponentException(.connection),
+      );
+
+      expect(bloc.state.battle.isOver, isTrue);
+      expect(bloc.state.battle.opponentBoard.fleet, isNull);
+      expect(bloc.state.isSettled, isTrue);
+      expect(bloc.state.interruption, isNull);
+    });
+  });
 
   group('timed turns', () {
     test('turns are not timed without a limit', () async {

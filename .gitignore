@@ -75,3 +75,7 @@ coverage/
 **/fastlane/test_output
 **/vendor/bundle/
 .bundle/
+
+# Database rules tests; their emulator config holds no secrets.
+firebase/test/node_modules/
+!firebase/test/firebase.json
