@@ -123,8 +123,11 @@ class SeaBattleGameScreen extends StatelessWidget {
           },
         ),
         BlocListener<SeaBattleGameBloc, SeaBattleGameState>(
+          // Only once settled: online, leaving the battle deletes the
+          // room, which the opponent may still be reading this player's
+          // fleet from.
           listenWhen: (previous, current) =>
-              !previous.battle.isOver && current.battle.isOver,
+              !previous.isSettled && current.isSettled,
           listener: (context, state) =>
               unawaited(_showResult(context, state.battle)),
         ),

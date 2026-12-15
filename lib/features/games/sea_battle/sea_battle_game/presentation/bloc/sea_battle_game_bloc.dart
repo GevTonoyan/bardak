@@ -127,6 +127,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         SeaBattleGameState(
           battle: state.battle,
           interruption: state.interruption,
+          isSettled: state.isSettled,
         ),
       );
       return;
@@ -144,6 +145,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         battle: state.battle,
         turnSecondsLeft: state.isPlaying ? secondsLeft : null,
         interruption: state.interruption,
+        isSettled: state.isSettled,
       ),
     );
 
@@ -209,8 +211,8 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     add(const RunTurnTimer());
   }
 
-  /// Shows the opponent's fleet once the battle is over; otherwise starts
-  /// the next turn.
+  /// Shows the opponent's fleet once the battle is over, then settles it;
+  /// otherwise starts the next turn.
   Future<void> _finishShot(Emitter<SeaBattleGameState> emit) async {
     final battle = state.battle;
     if (!battle.isOver) return _startTurn(battle);
@@ -229,6 +231,14 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         stackTrace: stackTrace,
       );
     }
+    if (isClosed) return;
+    emit(
+      SeaBattleGameState(
+        battle: state.battle,
+        interruption: state.interruption,
+        isSettled: true,
+      ),
+    );
   }
 
   /// Restarts the countdown, and queues the opponent's shot when the turn

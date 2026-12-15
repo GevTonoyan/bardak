@@ -97,6 +97,11 @@ class SeaBattleRemoteOpponentDataSourceImpl
   /// may still find the opponent's phone gave up on them meanwhile.
   static const _waitTimeout = Duration(seconds: 30);
 
+  /// How long to wait for the opponent's fleet once the battle is over.
+  /// Short: the battle is decided, and the player is only kept from the
+  /// result meanwhile.
+  static const _revealTimeout = Duration(seconds: 10);
+
   /// How long to wait for the opponent's shot: their whole turn, then the
   /// random shot their phone fires when it runs out, with time for the
   /// network.
@@ -203,7 +208,7 @@ class SeaBattleRemoteOpponentDataSourceImpl
 
   @override
   Future<FleetEntity> getOpponentFleet(String code) =>
-      _firstWhere(_room(code).child(_fleetsKey), _waitTimeout, (data) {
+      _firstWhere(_room(code).child(_fleetsKey), _revealTimeout, (data) {
         for (final MapEntry(:key, :value) in data.entries) {
           if (key == _playerId || value is! List) continue;
           final ships = [for (final ship in value) _parseShip(ship)];
