@@ -33,7 +33,4 @@ class SeaBattleOpponentRepositoryImpl implements SeaBattleOpponentRepository {
   /// The bot lives only as long as the battle, so it needs no goodbye.
   @override
   Future<void> leaveBattle() async {}
-
-  @override
-  bool get isConnected => true;
 }

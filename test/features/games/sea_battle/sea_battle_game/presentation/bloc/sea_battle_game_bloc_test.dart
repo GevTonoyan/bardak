@@ -15,7 +15,6 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_random_shot_usecase.dart';
-import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/is_player_connected_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/leave_sea_battle_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/report_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/start_sea_battle_usecase.dart';
@@ -99,9 +98,6 @@ class _FakeOpponent implements SeaBattleOpponentRepository {
       _noMoreShots.completeError(const SeaBattleOpponentException(.left));
     }
   }
-
-  @override
-  bool get isConnected => true;
 }
 
 /// The player's two-cell ship at the top-left.
@@ -144,7 +140,6 @@ void main() {
     SeaBattleSide firstShooter = .player,
     FleetEntity? playerFleet,
     Duration? turnTimeLimit,
-    Duration opponentGrace = const Duration(seconds: 10),
   }) {
     when(
       () => startSeaBattle(any(), firstTurn: any(named: 'firstTurn')),
@@ -165,9 +160,7 @@ void main() {
       getRandomShotUseCase: getRandomShot,
       watchOpponentLeftUseCase: WatchOpponentLeftUseCase(opponent),
       leaveSeaBattleUseCase: LeaveSeaBattleUseCase(opponent),
-      isPlayerConnectedUseCase: IsPlayerConnectedUseCase(opponent),
       turnTimeLimit: turnTimeLimit,
-      opponentGrace: opponentGrace,
     );
     addTearDown(bloc.close);
     return bloc;
@@ -377,20 +370,34 @@ void main() {
       expect(bloc.state.interruption, SeaBattleOpponentFailure.connection);
     });
 
-    test('an opponent whose shot never comes counts as gone', () async {
+    test('the opponent running out of time is left to the opponent '
+        'to decide', () async {
       final bloc = buildBloc(
         _FakeOpponent(fleet: _opponentFleet),
         firstShooter: .opponent,
         turnTimeLimit: const Duration(seconds: 1),
-        opponentGrace: const Duration(milliseconds: 200),
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 1100));
-      expect(bloc.state.interruption, isNull);
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
 
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      expect(bloc.state.interruption, SeaBattleOpponentFailure.left);
+      expect(bloc.state.interruption, isNull);
+      expect(bloc.state.battle.playerBoard.marked, isEmpty);
+      verifyNever(() => getRandomShot(any()));
     });
+
+    test(
+      'the player found away stops the battle as a lost connection',
+      () async {
+        final opponent = _FakeOpponent(fleet: _opponentFleet);
+        final bloc = buildBloc(opponent);
+        await pumpEventQueue();
+
+        opponent.left.addError(const SeaBattleOpponentException(.connection));
+        await pumpEventQueue();
+
+        expect(bloc.state.interruption, SeaBattleOpponentFailure.connection);
+      },
+    );
 
     test('leaving after the battle is over is no interruption', () async {
       final playerFleet = FleetEntity.random(Random(9));

@@ -8,7 +8,6 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_random_shot_usecase.dart';
-import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/is_player_connected_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/leave_sea_battle_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/report_opponent_shot_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/start_sea_battle_usecase.dart';
@@ -26,9 +25,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// With a `turnTimeLimit` (online), every shot must come within it: when
 /// the player's time runs out, a random shot is fired for them. The
-/// opponent's own phone does the same for the opponent; when no shot
-/// comes even then, the opponent counts as gone. Closing the bloc leaves
-/// the battle, so the opponent is not kept waiting.
+/// opponent's own phone does the same for the opponent, and the opponent
+/// repository decides when they have been quiet too long. Closing the
+/// bloc leaves the battle, so the opponent is not kept waiting.
 class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
   SeaBattleGameBloc({
     required FleetEntity playerFleet,
@@ -40,10 +39,8 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     required this._getRandomShotUseCase,
     required this._watchOpponentLeftUseCase,
     required this._leaveSeaBattleUseCase,
-    required this._isPlayerConnectedUseCase,
     SeaBattleSide? firstTurn,
     this._turnTimeLimit,
-    this._opponentGrace = const Duration(seconds: 10),
   }) : super(
          SeaBattleGameState(
            battle: startSeaBattleUseCase(playerFleet, firstTurn: firstTurn),
@@ -68,12 +65,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
   final GetRandomShotUseCase _getRandomShotUseCase;
   final WatchOpponentLeftUseCase _watchOpponentLeftUseCase;
   final LeaveSeaBattleUseCase _leaveSeaBattleUseCase;
-  final IsPlayerConnectedUseCase _isPlayerConnectedUseCase;
   final Duration? _turnTimeLimit;
-
-  /// How long past the opponent's own time limit their shot is waited
-  /// for, allowing for the network, before they count as gone.
-  final Duration _opponentGrace;
 
   Future<void> _onFireShot(
     FireShot event,
@@ -159,26 +151,11 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     // not run out.
     if (emit.isDone || isClosed || !state.isPlaying) return;
 
+    // The opponent's time is kept by their own phone; waiting for their
+    // shot gives up on them when it does not come.
     if (state.battle.turn == .player) {
       add(FireShot(_getRandomShotUseCase(state.battle.opponentBoard)));
-      return;
     }
-
-    await Future<void>.delayed(_opponentGrace);
-    if (emit.isDone || isClosed || !state.isPlaying) return;
-    final connected = _isPlayerConnectedUseCase();
-    _interrupt(
-      emit,
-      SeaBattleOpponentException(
-        connected
-            ? SeaBattleOpponentFailure.left
-            : SeaBattleOpponentFailure.connection,
-        cause: connected
-            ? 'No shot came in time from the opponent'
-            : 'This player lost the connection',
-      ),
-      StackTrace.current,
-    );
   }
 
   Future<void> _onWatchOpponent(

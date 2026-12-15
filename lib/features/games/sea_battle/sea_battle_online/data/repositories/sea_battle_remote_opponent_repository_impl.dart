@@ -27,9 +27,6 @@ class SeaBattleRemoteOpponentRepositoryImpl
 
   final SeaBattleRemoteOpponentDataSource _remoteDataSource;
 
-  @override
-  bool get isConnected => _remoteDataSource.isConnected;
-
   /// Shots fired so far by both players: the number of the next one.
   int _shotCount = 0;
 
@@ -86,6 +83,18 @@ class SeaBattleRemoteOpponentRepositoryImpl
       .watchOpponentLeft(_code)
       .transform(
         StreamTransformer.fromHandlers(
+          // The room vanishing after this player was away is their own
+          // lost connection, not the opponent leaving.
+          handleData: (_, sink) {
+            if (_remoteDataSource.hasPlayerBeenPresent) {
+              sink.add(null);
+            } else {
+              sink.addError(
+                _opponentGone('The room is gone after the player was away'),
+                StackTrace.current,
+              );
+            }
+          },
           // Errors, unlike exceptions, are bugs: they pass on unchanged.
           handleError: (error, stackTrace, sink) => sink.addError(
             error is Exception ? _toOpponentException(error) : error,
@@ -107,21 +116,26 @@ class SeaBattleRemoteOpponentRepositoryImpl
     }
   }
 
-  /// The room's rules refuse everything once it is deleted, which only a
-  /// player leaving does; anything else means the server could not be
-  /// reached.
-  static SeaBattleOpponentException _toOpponentException(
-    Exception error,
-  ) =>
+  /// The room's rules refuse everything once it is deleted, and a wait
+  /// times out when the opponent has gone quiet: either way the opponent
+  /// seems gone. Anything else means the server could not be reached.
+  SeaBattleOpponentException _toOpponentException(Exception error) =>
       switch (error) {
         SeaBattleOpponentException() => error,
-        FirebaseException(code: _permissionDenied) =>
-          SeaBattleOpponentException(.left, cause: error),
-        TimeoutException() =>
-          SeaBattleOpponentException(.left, cause: error),
-        _ =>
-          SeaBattleOpponentException(.connection, cause: error),
+        FirebaseException(code: _permissionDenied) ||
+        TimeoutException() => _opponentGone(error),
+        _ => SeaBattleOpponentException(.connection, cause: error),
       };
+
+  /// An opponent who seems gone, because of [cause], left — unless this
+  /// player was away lately. Then the opponent's phone may have given up
+  /// on this player instead, and claimed the win; counting it as the
+  /// opponent leaving would hand both players the victory.
+  SeaBattleOpponentException _opponentGone(Object cause) =>
+      SeaBattleOpponentException(
+        _remoteDataSource.hasPlayerBeenPresent ? .left : .connection,
+        cause: cause,
+      );
 
   static const _permissionDenied = 'permission-denied';
 }

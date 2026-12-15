@@ -16,7 +16,8 @@ abstract interface class SeaBattleOpponentRepository {
   Future<ShotEntity> answerPlayerShot(BoardCoordinate cell);
 
   /// The opponent's next shot at the player, aimed using only what it can
-  /// see of [playerBoard].
+  /// see of [playerBoard]. Online, an opponent whose shot does not come
+  /// within their turn counts as gone.
   Future<BoardCoordinate> getOpponentShot(SeaBattleBoardEntity playerBoard);
 
   /// Tells the opponent what its [shot] did.
@@ -27,12 +28,11 @@ abstract interface class SeaBattleOpponentRepository {
 
   /// Emits once the opponent has left the battle or lost the connection
   /// for good. The bot never does.
+  ///
+  /// Fails with a [SeaBattleOpponentFailure.connection] instead when it
+  /// is this player who was away long enough to be given up on.
   Stream<void> watchOpponentLeft();
 
   /// Leaves the battle, over or not, so the opponent is not kept waiting.
   Future<void> leaveBattle();
-
-  /// Whether this device is connected to the game server.
-  /// Always true for the bot.
-  bool get isConnected;
 }
