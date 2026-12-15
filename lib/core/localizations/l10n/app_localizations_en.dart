@@ -259,28 +259,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sea_battle_defeat => 'Defeat';
 
   @override
-  String get sea_battle_victory_subtitle => 'You sank the whole enemy fleet';
-
-  @override
   String get sea_battle_forfeit_subtitle => 'Your opponent left the battle';
 
   @override
-  String get sea_battle_defeat_subtitle => 'The enemy sank your fleet';
+  String get sea_battle_tab_enemy => 'Enemy';
 
   @override
-  String get sea_battle_accuracy => 'Accuracy';
+  String get sea_battle_tab_you => 'You';
 
   @override
-  String get sea_battle_shots => 'Shots';
-
-  @override
-  String get sea_battle_hits => 'Hits';
-
-  @override
-  String get sea_battle_ships_sunk => 'Sunk';
-
-  @override
-  String get sea_battle_ships_lost => 'Lost';
+  String get sea_battle_fleet_unknown => 'Couldn\'t load their ships';
 
   @override
   String get sea_battle_invite_title => 'Invite a friend';

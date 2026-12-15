@@ -266,28 +266,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sea_battle_defeat => 'Поражение';
 
   @override
-  String get sea_battle_victory_subtitle => 'Вы потопили весь флот соперника';
-
-  @override
   String get sea_battle_forfeit_subtitle => 'Ваш соперник покинул бой';
 
   @override
-  String get sea_battle_defeat_subtitle => 'Соперник потопил ваш флот';
+  String get sea_battle_tab_enemy => 'Соперник';
 
   @override
-  String get sea_battle_accuracy => 'Точность';
+  String get sea_battle_tab_you => 'Вы';
 
   @override
-  String get sea_battle_shots => 'Выстрелы';
-
-  @override
-  String get sea_battle_hits => 'Попадания';
-
-  @override
-  String get sea_battle_ships_sunk => 'Потоплено';
-
-  @override
-  String get sea_battle_ships_lost => 'Потеряно';
+  String get sea_battle_fleet_unknown =>
+      'Не удалось загрузить корабли соперника';
 
   @override
   String get sea_battle_invite_title => 'Пригласите друга';

@@ -568,53 +568,29 @@ abstract class AppLocalizations {
   /// **'Defeat'**
   String get sea_battle_defeat;
 
-  /// No description provided for @sea_battle_victory_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You sank the whole enemy fleet'**
-  String get sea_battle_victory_subtitle;
-
   /// No description provided for @sea_battle_forfeit_subtitle.
   ///
   /// In en, this message translates to:
   /// **'Your opponent left the battle'**
   String get sea_battle_forfeit_subtitle;
 
-  /// No description provided for @sea_battle_defeat_subtitle.
+  /// No description provided for @sea_battle_tab_enemy.
   ///
   /// In en, this message translates to:
-  /// **'The enemy sank your fleet'**
-  String get sea_battle_defeat_subtitle;
+  /// **'Enemy'**
+  String get sea_battle_tab_enemy;
 
-  /// No description provided for @sea_battle_accuracy.
+  /// No description provided for @sea_battle_tab_you.
   ///
   /// In en, this message translates to:
-  /// **'Accuracy'**
-  String get sea_battle_accuracy;
+  /// **'You'**
+  String get sea_battle_tab_you;
 
-  /// No description provided for @sea_battle_shots.
+  /// No description provided for @sea_battle_fleet_unknown.
   ///
   /// In en, this message translates to:
-  /// **'Shots'**
-  String get sea_battle_shots;
-
-  /// No description provided for @sea_battle_hits.
-  ///
-  /// In en, this message translates to:
-  /// **'Hits'**
-  String get sea_battle_hits;
-
-  /// No description provided for @sea_battle_ships_sunk.
-  ///
-  /// In en, this message translates to:
-  /// **'Sunk'**
-  String get sea_battle_ships_sunk;
-
-  /// No description provided for @sea_battle_ships_lost.
-  ///
-  /// In en, this message translates to:
-  /// **'Lost'**
-  String get sea_battle_ships_lost;
+  /// **'Couldn\'t load their ships'**
+  String get sea_battle_fleet_unknown;
 
   /// No description provided for @sea_battle_invite_title.
   ///

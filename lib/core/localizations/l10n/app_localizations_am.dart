@@ -259,29 +259,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get sea_battle_defeat => 'Պարտություն';
 
   @override
-  String get sea_battle_victory_subtitle =>
-      'Դուք խորտակեցիք մրցակցի ամբողջ նավատորմը';
-
-  @override
   String get sea_battle_forfeit_subtitle => 'Ձեր մրցակիցը լքեց մարտը';
 
   @override
-  String get sea_battle_defeat_subtitle => 'Մրցակիցը խորտակեց ձեր նավատորմը';
+  String get sea_battle_tab_enemy => 'Մրցակից';
 
   @override
-  String get sea_battle_accuracy => 'Ճշգրտություն';
+  String get sea_battle_tab_you => 'Դուք';
 
   @override
-  String get sea_battle_shots => 'Կրակոցներ';
-
-  @override
-  String get sea_battle_hits => 'Խոցումներ';
-
-  @override
-  String get sea_battle_ships_sunk => 'Խորտակված';
-
-  @override
-  String get sea_battle_ships_lost => 'Կորցրած';
+  String get sea_battle_fleet_unknown => 'Չհաջողվեց բեռնել մրցակցի նավերը';
 
   @override
   String get sea_battle_invite_title => 'Հրավիրեք ընկերոջը';

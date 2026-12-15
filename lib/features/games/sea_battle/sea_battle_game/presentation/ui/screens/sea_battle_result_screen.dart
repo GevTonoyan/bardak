@@ -2,16 +2,15 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:bardak/core/app_ui/sounds/one_shot_sound.dart';
-import 'package:bardak/core/app_ui/theme/text_styles/app_text_styles.dart';
 import 'package:bardak/core/app_ui/widgets/app_button/app_button.dart';
-import 'package:bardak/core/app_ui/widgets/app_spacings.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/text_with_border.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
-import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/fleet_entity.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/board_coordinate.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_board_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_entity.dart';
-import 'package:bardak/features/games/sea_battle/sea_battle_game/presentation/ui/widgets/ship_view.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_game/presentation/ui/widgets/battle_board.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/ui/sea_battle_waiting_room_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_placement/presentation/ui/sea_battle_placement_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/domain/entities/sea_battle_bot_difficulty.dart';
@@ -41,7 +40,9 @@ class SeaBattleResultArgs {
   bool get isOnline => botDifficulty == null;
 }
 
-/// Shown when a battle ends: victory or defeat, and how the player shot.
+/// Shown when a battle ends: victory or defeat, and both boards as they
+/// were left, side by side — after a defeat, where the opponent's
+/// surviving ships were hiding.
 class SeaBattleResultScreen extends StatefulWidget {
   const SeaBattleResultScreen({required this.args, super.key});
 
@@ -56,6 +57,13 @@ class SeaBattleResultScreen extends StatefulWidget {
 class _SeaBattleResultScreenState extends State<SeaBattleResultScreen> {
   late final ConfettiController _confetti = ConfettiController(
     duration: const Duration(seconds: 6),
+  );
+
+  /// The opponent's board first, the player's second. A defeat opens on
+  /// the opponent's, to see where their ships were; a victory on the
+  /// player's, to see what survived.
+  late final PageController _boards = PageController(
+    initialPage: _isVictory ? 1 : 0,
   );
 
   bool get _isVictory =>
@@ -81,19 +89,79 @@ class _SeaBattleResultScreenState extends State<SeaBattleResultScreen> {
   @override
   void dispose() {
     _confetti.dispose();
+    _boards.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final l10n = context.l10n;
     final args = widget.args;
+    final battle = args.battle;
 
     return Material(
       child: Stack(
         children: [
           GradientBackground(child: Container()),
+          Column(
+            children: [
+              Expanded(
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const .only(top: 16),
+                    child: Column(
+                      children: [
+                        TextWithBorder(
+                          _isVictory
+                              ? l10n.sea_battle_victory
+                              : l10n.sea_battle_defeat,
+                          style: context.typography.regular38,
+                          textAlign: .center,
+                        ),
+                        const SizedBox(height: 16),
+                        // The opponent who left never revealed a fleet:
+                        // only the player's board, and why they won.
+                        if (args.forfeit) ...[
+                          Text(
+                            l10n.sea_battle_forfeit_subtitle,
+                            textAlign: .center,
+                            style: context.typography.regular20.copyWith(
+                              color: context.colors.white,
+                            ),
+                          ),
+                          Expanded(
+                            child: _BoardPage(
+                              board: battle.playerBoard,
+                              isOwnBoard: true,
+                            ),
+                          ),
+                        ] else ...[
+                          _BoardSwitch(boards: _boards),
+                          Expanded(
+                            child: PageView(
+                              controller: _boards,
+                              children: [
+                                _BoardPage(
+                                  board: battle.opponentBoard,
+                                  isOwnBoard: false,
+                                ),
+                                _BoardPage(
+                                  board: battle.playerBoard,
+                                  isOwnBoard: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              _ResultActions(isOnline: args.isOnline),
+            ],
+          ),
           Align(
             alignment: .topCenter,
             child: ConfettiWidget(
@@ -105,367 +173,249 @@ class _SeaBattleResultScreenState extends State<SeaBattleResultScreen> {
               numberOfParticles: 75,
             ),
           ),
-          Column(
-            children: [
-              Expanded(
-                child: SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const .fromLTRB(24, 24, 24, 0),
-                    // Scales down on short screens rather than overflowing.
-                    child: Center(
-                      child: FittedBox(
-                        fit: .scaleDown,
-                        child: SizedBox(
-                          width: 340,
-                          child: _ResultSummary(
-                            isVictory: _isVictory,
-                            args: args,
+        ],
+      ),
+    );
+  }
+}
+
+/// Two tabs over the [boards], with a highlight that follows them as they
+/// slide, finger included.
+class _BoardSwitch extends StatelessWidget {
+  const _BoardSwitch({required this.boards});
+
+  final PageController boards;
+
+  /// Room for the labels on a phone; no wider on a tablet.
+  static const _maxWidth = 480.0;
+  static const _slide = Duration(milliseconds: 300);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const .symmetric(horizontal: 16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Container(
+          padding: const .all(4),
+          decoration: BoxDecoration(
+            color: colors.secondary,
+            borderRadius: .circular(24),
+            border: .all(color: colors.white30),
+          ),
+          child: AnimatedBuilder(
+            animation: boards,
+            builder: (context, _) {
+              // The page shown, in between while sliding.
+              final page = boards.hasClients && boards.position.haveDimensions
+                  ? boards.page!
+                  : boards.initialPage.toDouble();
+
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: Align(
+                      alignment: Alignment(page * 2 - 1, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 0.5,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.white20,
+                            borderRadius: .circular(20),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              SizedBox(
-                height: 280,
-                child: ShadowBackground(
-                  child: Padding(
-                    padding: const .all(20),
-                    child: Column(
-                      children: [
-                        AppButton(
-                          label: l10n.play_again,
-                          color: colors.green,
-                          // A fresh, empty board for the next battle; online,
-                          // a new room to invite a friend to.
-                          onPressed: () => args.isOnline
-                              ? context.pushReplacementNamed(
-                                  SeaBattleWaitingRoomScreen.routePath,
-                                )
-                              : context.pushReplacementNamed(
-                                  SeaBattlePlacementScreen.routePath,
-                                  extra: const SeaBattlePlacementArgs(
-                                    mode: .solo,
-                                  ),
-                                ),
+                  Row(
+                    children: [
+                      for (final (index, label) in [
+                        l10n.sea_battle_tab_enemy,
+                        l10n.sea_battle_tab_you,
+                      ].indexed)
+                        _BoardTab(
+                          label: label,
+                          // Fully lit on its own board, dimmer the
+                          // further away.
+                          highlight: 1 - (page - index).abs().clamp(0, 1),
+                          onTap: () => boards.animateToPage(
+                            index,
+                            duration: _slide,
+                            curve: Curves.easeOutCubic,
+                          ),
                         ),
-                        height20,
-                        AppButton(
-                          label: l10n.proceed,
-                          color: colors.white20,
-                          onPressed: () => context.pop(),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The emblem, the headline, the opponent's level and the stats card.
-class _ResultSummary extends StatelessWidget {
-  const _ResultSummary({required this.isVictory, required this.args});
-
-  final bool isVictory;
-  final SeaBattleResultArgs args;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final typography = context.typography;
-    final l10n = context.l10n;
-
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        _ResultEmblem(isVictory: isVictory),
-        height20,
-        TextWithBorder(
-          isVictory ? l10n.sea_battle_victory : l10n.sea_battle_defeat,
-          style: typography.regular38,
-          textAlign: .center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          args.forfeit
-              ? l10n.sea_battle_forfeit_subtitle
-              : isVictory
-                  ? l10n.sea_battle_victory_subtitle
-                  : l10n.sea_battle_defeat_subtitle,
-          textAlign: .center,
-          style: typography.regular20.copyWith(color: colors.white50),
-        ),
-        const SizedBox(height: 14),
-        _DifficultyPill(difficulty: args.botDifficulty),
-        const SizedBox(height: 24),
-        _StatsCard(battle: args.battle),
-      ],
-    );
-  }
-}
-
-/// A trophy for a victory; a ship going down for a defeat.
-class _ResultEmblem extends StatelessWidget {
-  const _ResultEmblem({required this.isVictory});
-
-  final bool isVictory;
-
-  static const _size = 120.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Container(
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(
-        color: colors.secondary,
-        shape: .circle,
-        border: .all(color: colors.white, width: 3),
-        boxShadow: [
-          BoxShadow(
-            color: colors.black.withValues(alpha: 0.25),
-            offset: const Offset(0, 6),
-            blurRadius: 12,
-          ),
-        ],
-      ),
-      clipBehavior: .antiAlias,
-      child: isVictory
-          ? Icon(Icons.emoji_events_rounded, size: 70, color: colors.orange)
-          : const _SinkingShip(size: _size),
-    );
-  }
-}
-
-/// A ship tilted bow-down, half under a band of water.
-class _SinkingShip extends StatelessWidget {
-  const _SinkingShip({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Stack(
-      alignment: .center,
-      children: [
-        Transform.translate(
-          offset: Offset(0, size * 0.08),
-          child: Transform.rotate(
-            angle: 0.45,
-            child: const ShipView(length: 3, cellSize: 26),
+                ],
+              );
+            },
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: size * 0.42,
-          child: ColoredBox(color: colors.blue.withValues(alpha: 0.55)),
-        ),
-      ],
-    );
-  }
-}
-
-/// The bot's level, as a small frosted pill.
-/// The bot's level, or "Online" for a battle against a friend.
-class _DifficultyPill extends StatelessWidget {
-  const _DifficultyPill({required this.difficulty});
-
-  final SeaBattleBotDifficulty? difficulty;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final l10n = context.l10n;
-
-    final label = switch (difficulty) {
-      null => l10n.sea_battle_mode_online,
-      .easy =>
-        '${l10n.sea_battle_bot_difficulty}: '
-            '${l10n.sea_battle_difficulty_easy}',
-      .medium =>
-        '${l10n.sea_battle_bot_difficulty}: '
-            '${l10n.sea_battle_difficulty_medium}',
-      .hard =>
-        '${l10n.sea_battle_bot_difficulty}: '
-            '${l10n.sea_battle_difficulty_hard}',
-    };
-
-    return Container(
-      padding: const .symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: colors.white10,
-        borderRadius: .circular(20),
-        border: .all(color: colors.white30),
-      ),
-      child: Text(
-        label,
-        style: context.typography.bodyMedium.copyWith(color: colors.white),
       ),
     );
   }
 }
 
-/// The player's accuracy as a ring, next to shots, hits, ships sunk and
-/// ships lost. Everything counts up when the screen opens.
-class _StatsCard extends StatelessWidget {
-  const _StatsCard({required this.battle});
+class _BoardTab extends StatelessWidget {
+  const _BoardTab({
+    required this.label,
+    required this.highlight,
+    required this.onTap,
+  });
 
-  final SeaBattleEntity battle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final l10n = context.l10n;
-
-    // The player's shots landed on the opponent's board, and the other
-    // way round.
-    final targetBoard = battle.opponentBoard;
-    final fleetSize = FleetEntity.shipCount;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 1400),
-      curve: Curves.easeOutCubic,
-      builder: (context, progress, _) {
-        int count(int value) => (value * progress).round();
-
-        return Container(
-          padding: const .all(20),
-          decoration: BoxDecoration(
-            color: colors.secondary,
-            borderRadius: .circular(20),
-            border: .all(color: colors.white30, width: 1.5),
-          ),
-          child: Row(
-            children: [
-              _AccuracyRing(rate: targetBoard.hitRate * progress),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  spacing: 16,
-                  children: [
-                    Row(
-                      children: [
-                        _StatTile(
-                          value: '${count(targetBoard.shotCount)}',
-                          label: l10n.sea_battle_shots,
-                        ),
-                        _StatTile(
-                          value: '${count(targetBoard.hitCells.length)}',
-                          label: l10n.sea_battle_hits,
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        _StatTile(
-                          value:
-                              '${count(targetBoard.sunkShips.length)}'
-                              '/$fleetSize',
-                          label: l10n.sea_battle_ships_sunk,
-                        ),
-                        _StatTile(
-                          value:
-                              '${count(battle.playerBoard.sunkShips.length)}'
-                              '/$fleetSize',
-                          label: l10n.sea_battle_ships_lost,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// A ring filled to [rate] with the percentage inside.
-class _AccuracyRing extends StatelessWidget {
-  const _AccuracyRing({required this.rate});
-
-  final double rate;
-
-  static const _size = 112.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return SizedBox.square(
-      dimension: _size,
-      child: Stack(
-        fit: .expand,
-        children: [
-          CircularProgressIndicator(
-            value: rate,
-            strokeWidth: 10,
-            strokeCap: .round,
-            color: colors.green,
-            backgroundColor: colors.white20,
-          ),
-          Center(
-            child: Column(
-              mainAxisSize: .min,
-              children: [
-                Text(
-                  '${(rate * 100).round()}%',
-                  style: context.typography.regular28.withNumericFont,
-                ),
-                Text(
-                  context.l10n.sea_battle_accuracy,
-                  style: context.typography.bodySmall.copyWith(
-                    color: colors.white50,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One number with its caption underneath.
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.value, required this.label});
-
-  final String value;
   final String label;
 
+  /// How much this tab is the one shown, from 0 to 1.
+  final double highlight;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Expanded(
-      child: Column(
-        children: [
-          Text(value, style: context.typography.regular28.withNumericFont),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: context.typography.bodySmall.copyWith(
-              color: context.colors.white50,
+      child: Semantics(
+        button: true,
+        selected: highlight == 1,
+        child: GestureDetector(
+          behavior: .opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const .symmetric(horizontal: 12, vertical: 8),
+            // A label too long for its tab shrinks rather than being cut.
+            child: FittedBox(
+              fit: .scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: context.typography.regular18.copyWith(
+                  color: Color.lerp(colors.white50, colors.white, highlight),
+                ),
+              ),
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One side's board, as large as fits. The opponent's shows their
+/// surviving ships popping up, or says they could not be loaded.
+///
+/// Kept alive once seen, so the ships pop up only the first time.
+class _BoardPage extends StatefulWidget {
+  const _BoardPage({required this.board, required this.isOwnBoard});
+
+  final SeaBattleBoardEntity board;
+  final bool isOwnBoard;
+
+  @override
+  State<_BoardPage> createState() => _BoardPageState();
+}
+
+class _BoardPageState extends State<_BoardPage>
+    with AutomaticKeepAliveClientMixin {
+  static const _noteHeight = 32.0;
+  static const _padding = 16.0;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final board = widget.board;
+    // Their surviving ships are unknown only when the reveal failed.
+    final isFleetUnknown = board.fleet == null && !board.isDefeated;
+
+    return Padding(
+      padding: const .all(_padding),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(
+            constraints.maxWidth,
+            constraints.maxHeight - (isFleetUnknown ? _noteHeight : 0),
+          );
+          final cellSize = (side / BoardCoordinate.boardSize).floorToDouble();
+
+          return Column(
+            mainAxisAlignment: .center,
+            children: [
+              BattleBoard(
+                board: board,
+                cellSize: cellSize,
+                isOwnBoard: widget.isOwnBoard,
+                revealsAfloat: !widget.isOwnBoard,
+              ),
+              if (isFleetUnknown)
+                SizedBox(
+                  height: _noteHeight,
+                  child: Center(
+                    child: Text(
+                      context.l10n.sea_battle_fleet_unknown,
+                      style: context.typography.bodyMedium.copyWith(
+                        color: context.colors.white50,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Play again, or back to the settings.
+class _ResultActions extends StatelessWidget {
+  const _ResultActions({required this.isOnline});
+
+  final bool isOnline;
+
+  /// The jagged edge, the padding and both buttons.
+  static const _height = 230.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+
+    return SizedBox(
+      height: _height + MediaQuery.paddingOf(context).bottom,
+      child: ShadowBackground(
+        child: Padding(
+          padding: const .fromLTRB(20, 12, 20, 16),
+          child: Column(
+            spacing: 16,
+            children: [
+              AppButton(
+                label: l10n.play_again,
+                color: colors.green,
+                // A fresh, empty board for the next battle; online, a new
+                // room to invite a friend to.
+                onPressed: () => isOnline
+                    ? context.pushReplacementNamed(
+                        SeaBattleWaitingRoomScreen.routePath,
+                      )
+                    : context.pushReplacementNamed(
+                        SeaBattlePlacementScreen.routePath,
+                        extra: const SeaBattlePlacementArgs(mode: .solo),
+                      ),
+              ),
+              AppButton(
+                label: l10n.proceed,
+                color: colors.white20,
+                onPressed: () => context.pop(),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
