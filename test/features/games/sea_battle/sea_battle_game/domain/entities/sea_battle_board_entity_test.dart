@@ -79,7 +79,6 @@ void main() {
       expect(board.missCells, {const BoardCoordinate(9, 9)});
       expect(board.hitCells, {const BoardCoordinate(4, 4)});
       expect(board.woundedCells, {const BoardCoordinate(4, 4)});
-      expect(board.shotCount, 2);
     });
 
     test('marks the cells around a reported sunk ship', () {
@@ -114,19 +113,10 @@ void main() {
     expect(hidden.withFleet(_board.fleet!), shot);
   });
 
-  test('counts only real shots and the share that hit', () {
-    var board = _board;
-    expect(board.hitRate, 0);
+  test('the ships nobody sank are known once the fleet is', () {
+    final (board, _) = _board.shoot(const BoardCoordinate(0, 0));
 
-    // Sinking the cruiser auto-marks 10 cells, which are not shots.
-    for (final cell in [
-      const BoardCoordinate(9, 9),
-      ..._cruiser.cells,
-    ]) {
-      (board, _) = board.shoot(cell);
-    }
-
-    expect(board.shotCount, 3);
-    expect(board.hitRate, closeTo(2 / 3, 0.001));
+    expect(board.afloatShips, [_cruiser]);
+    expect(board.withoutFleet.afloatShips, isEmpty);
   });
 }

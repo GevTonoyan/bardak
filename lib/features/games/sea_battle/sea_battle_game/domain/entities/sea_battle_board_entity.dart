@@ -16,7 +16,6 @@ class SeaBattleBoardEntity extends Equatable {
     this.marked = const {},
     this.hitCells = const {},
     this.sunkShips = const [],
-    this.shotCount = 0,
   });
 
   /// Where the ships are, or null while they are hidden from the shooter.
@@ -31,10 +30,6 @@ class SeaBattleBoardEntity extends Equatable {
 
   /// Ships sunk so far, revealed as each one goes down.
   final List<ShipEntity> sunkShips;
-
-  /// Shots actually fired at this board; cells marked automatically around
-  /// sunk ships do not count.
-  final int shotCount;
 
   /// Whether [cell] can still be shot at.
   bool canShoot(BoardCoordinate cell) =>
@@ -67,8 +62,11 @@ class SeaBattleBoardEntity extends Equatable {
     return lengths;
   }
 
-  /// Share of the shots at this board that struck a ship, from 0 to 1.
-  double get hitRate => shotCount == 0 ? 0 : hitCells.length / shotCount;
+  /// The revealed ships nobody sank; empty while the [fleet] is hidden.
+  List<ShipEntity> get afloatShips => [
+    for (final ship in fleet?.ships ?? const <ShipEntity>[])
+      if (!sunkShips.contains(ship)) ship,
+  ];
 
   /// Whether the whole fleet is sunk.
   bool get isDefeated => sunkShips.length == FleetEntity.shipCount;
@@ -108,7 +106,6 @@ class SeaBattleBoardEntity extends Equatable {
       marked: {...marked, cell, ...?sunkShip?.surroundingCells},
       hitCells: result.isHit ? {...hitCells, cell} : hitCells,
       sunkShips: [...sunkShips, ?sunkShip],
-      shotCount: shotCount + 1,
     );
   }
 
@@ -124,7 +121,6 @@ class SeaBattleBoardEntity extends Equatable {
     marked: marked,
     hitCells: hitCells,
     sunkShips: sunkShips,
-    shotCount: shotCount,
   );
 
   /// This board as the shooter sees it: the results, but not the fleet.
@@ -132,11 +128,10 @@ class SeaBattleBoardEntity extends Equatable {
     marked: marked,
     hitCells: hitCells,
     sunkShips: sunkShips,
-    shotCount: shotCount,
   );
 
   @override
-  List<Object?> get props => [fleet, marked, hitCells, sunkShips, shotCount];
+  List<Object?> get props => [fleet, marked, hitCells, sunkShips];
 }
 
 /// What a shot did.

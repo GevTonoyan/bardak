@@ -61,9 +61,8 @@ class SeaBattleGameScreen extends StatelessWidget {
 
   final SeaBattleGameArgs args;
 
-  /// Time to watch the last explosion and the revealed fleet before the
-  /// result opens.
-  static const _resultDelay = Duration(milliseconds: 1500);
+  /// Time to watch the last explosion before the result opens.
+  static const _resultDelay = Duration(seconds: 1);
 
   /// Seconds left from which every second of the player's turn ticks.
   static const _tickingBelow = 5;
@@ -280,11 +279,14 @@ class _EnemyBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Only what is drawn: the countdown ticking must not rebuild the
-    // board.
+    // board. Their fleet, revealed once the battle is over, is left for
+    // the result to show.
     final (board, lastShot) = context
         .select<SeaBattleGameBloc, (SeaBattleBoardEntity, ShotEntity?)>(
-          (bloc) =>
-              (bloc.state.battle.opponentBoard, bloc.state.battle.lastShot),
+          (bloc) => (
+            bloc.state.battle.opponentBoard.withoutFleet,
+            bloc.state.battle.lastShot,
+          ),
         );
 
     return BattleBoard(
