@@ -4,8 +4,12 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/fleet_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_board_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/ship_entity.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sources/player_absence_tracker.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sources/room_presence.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/widgets.dart';
 
 /// The battle in a room, under `sea_battle_rooms/{code}`: shots by both
 /// players numbered in order, their answers, and the fleets revealed at
@@ -21,7 +25,8 @@ abstract interface class SeaBattleRemoteOpponentDataSource {
   /// and the ship it sank.
   Future<(ShotResult, ShipEntity?)> getShotAnswer(String code, int index);
 
-  /// Waits for the opponent's shot number [index].
+  /// Waits for the opponent's shot number [index], failing with a
+  /// [TimeoutException] when it does not come within their turn.
   Future<BoardCoordinate> getOpponentShot(String code, int index);
 
   /// Answers the opponent's shot number [index]. A miss hands this player
@@ -47,17 +52,33 @@ abstract interface class SeaBattleRemoteOpponentDataSource {
 
   /// Deletes the room, which ends the battle for the opponent too.
   Future<void> leaveBattle(String code);
+
+  /// Whether this player has been online, with the app open, for long
+  /// enough that the opponent's phone cannot have given up on them. When
+  /// not, an opponent who seems gone is more likely this player's own
+  /// absence than the opponent leaving.
+  bool get hasPlayerBeenPresent;
 }
 
+/// Every wait gives up after a while, writes included: offline, Firebase
+/// holds a write back without ever failing it.
 class SeaBattleRemoteOpponentDataSourceImpl
     implements SeaBattleRemoteOpponentDataSource {
   SeaBattleRemoteOpponentDataSourceImpl({
     required this._database,
     required this._auth,
-  });
+    PlayerAbsenceTracker? absenceTracker,
+  }) : _absenceTracker = absenceTracker ?? PlayerAbsenceTracker() {
+    _watchAbsence();
+  }
 
   final FirebaseDatabase _database;
   final FirebaseAuth _auth;
+  final PlayerAbsenceTracker _absenceTracker;
+
+  @override
+  bool get hasPlayerBeenPresent =>
+      _absenceTracker.hasBeenPresentFor(_waitTimeout);
 
   static const _roomsPath = 'sea_battle_rooms';
   static const _shotsKey = 'shots';
@@ -66,11 +87,26 @@ class SeaBattleRemoteOpponentDataSourceImpl
   static const _missAtKey = 'missAt';
   static const _statusKey = 'status';
   static const _finishedStatus = 'finished';
-  static const _presenceKey = 'presence';
 
   /// How long the opponent may be disconnected, as on a train going
   /// through a tunnel, before they count as gone.
   static const _absenceGrace = Duration(seconds: 20);
+
+  /// How long to wait for the server, or for the opponent to answer a
+  /// shot, before giving up. Also how long after an absence this player
+  /// may still find the opponent's phone gave up on them meanwhile.
+  static const _waitTimeout = Duration(seconds: 30);
+
+  /// How long to wait for the opponent's fleet once the battle is over.
+  /// Short: the battle is decided, and the player is only kept from the
+  /// result meanwhile.
+  static const _revealTimeout = Duration(seconds: 10);
+
+  /// How long to wait for the opponent's shot: their whole turn, then the
+  /// random shot their phone fires when it runs out, with time for the
+  /// network.
+  static final Duration _opponentShotTimeout =
+      SeaBattleRoomEntity.turnTimeLimit + const Duration(seconds: 10);
 
   static const _byKey = 'by';
   static const _rowKey = 'row';
@@ -93,17 +129,38 @@ class SeaBattleRemoteOpponentDataSourceImpl
   DatabaseReference _shot(String code, int index) =>
       _room(code).child('$_shotsKey/${_shotKey(index)}');
 
+  /// Follows this player's connection and whether the app is in the
+  /// background, for the whole life of the app.
+  void _watchAbsence() {
+    // Starts out offline until the first connection, which is no absence.
+    var hasConnected = false;
+    _database.ref('.info/connected').onValue.listen((event) {
+      if (event.snapshot.value == true) {
+        hasConnected = true;
+        _absenceTracker.markBack(.offline);
+      } else if (hasConnected) {
+        _absenceTracker.markAway(.offline);
+      }
+    });
+    AppLifecycleListener(
+      onHide: () => _absenceTracker.markAway(.background),
+      onShow: () => _absenceTracker.markBack(.background),
+    );
+  }
+
   @override
   Future<void> fireShot(String code, int index, BoardCoordinate cell) =>
-      _shot(code, index).set({
-        _byKey: _playerId,
-        _rowKey: cell.row,
-        _columnKey: cell.column,
-      });
+      _shot(code, index)
+          .set({
+            _byKey: _playerId,
+            _rowKey: cell.row,
+            _columnKey: cell.column,
+          })
+          .timeout(_waitTimeout);
 
   @override
   Future<(ShotResult, ShipEntity?)> getShotAnswer(String code, int index) =>
-      _firstWhere(_shot(code, index), (data) {
+      _firstWhere(_shot(code, index), _waitTimeout, (data) {
         final result = _parseResult(data[_resultKey]);
         if (result == null) return null;
         return (result, _parseShip(data[_sunkShipKey]));
@@ -111,7 +168,7 @@ class SeaBattleRemoteOpponentDataSourceImpl
 
   @override
   Future<BoardCoordinate> getOpponentShot(String code, int index) =>
-      _firstWhere(_shot(code, index), (data) {
+      _firstWhere(_shot(code, index), _opponentShotTimeout, (data) {
         final (row, column) = (data[_rowKey], data[_columnKey]);
         if (data[_byKey] == _playerId || row is! int || column is! int) {
           return null;
@@ -132,23 +189,26 @@ class SeaBattleRemoteOpponentDataSourceImpl
     // One update, so the opponent never sees the answer without the turn
     // or the end of the battle that comes with it. The rules only let the
     // turn pass with the miss that passes it, named in missAt.
-    return _room(code).update({
-      '$shot/$_resultKey': result.name,
-      if (sunkShip != null) '$shot/$_sunkShipKey': _shipToJson(sunkShip),
-      if (result == .miss) ...{_turnKey: _playerId, _missAtKey: key},
-      if (isFleetSunk) _statusKey: _finishedStatus,
-    });
+    return _room(code)
+        .update({
+          '$shot/$_resultKey': result.name,
+          if (sunkShip != null) '$shot/$_sunkShipKey': _shipToJson(sunkShip),
+          if (result == .miss) ...{_turnKey: _playerId, _missAtKey: key},
+          if (isFleetSunk) _statusKey: _finishedStatus,
+        })
+        .timeout(_waitTimeout);
   }
 
   @override
   Future<void> revealFleet(String code, FleetEntity fleet) =>
-      _room(code).child('$_fleetsKey/$_playerId').set([
-        for (final ship in fleet.ships) _shipToJson(ship),
-      ]);
+      _room(code)
+          .child('$_fleetsKey/$_playerId')
+          .set([for (final ship in fleet.ships) _shipToJson(ship)])
+          .timeout(_waitTimeout);
 
   @override
   Future<FleetEntity> getOpponentFleet(String code) =>
-      _firstWhere(_room(code).child(_fleetsKey), (data) {
+      _firstWhere(_room(code).child(_fleetsKey), _revealTimeout, (data) {
         for (final MapEntry(:key, :value) in data.entries) {
           if (key == _playerId || value is! List) continue;
           final ships = [for (final ship in value) _parseShip(ship)];
@@ -159,73 +219,41 @@ class SeaBattleRemoteOpponentDataSourceImpl
       });
 
   @override
-  Stream<void> watchOpponentLeft(String code) {
-    final presence = _room(code).child('$_presenceKey/$_playerId');
-    final subscriptions = <StreamSubscription<DatabaseEvent>>[];
-    Timer? absence;
-    late final StreamController<void> controller;
-
-    void left() {
-      if (!controller.isClosed) controller.add(null);
-    }
-
-    controller = StreamController<void>(
-      onListen: () => subscriptions.addAll([
-        // Marked present on every (re)connection; the server marks this
-        // player absent itself when the connection drops.
-        _database.ref('.info/connected').onValue.listen((event) async {
-          if (event.snapshot.value != true) return;
-          await presence.onDisconnect().set(false);
-          await presence.set(true);
-        }, onError: controller.addError),
-        // Readable even once the room is gone, unlike the room itself.
-        _room(code).child(_statusKey).onValue.listen((event) {
-          if (event.snapshot.value == null) left();
-        }, onError: controller.addError),
-        _room(code).child(_presenceKey).onValue.listen(
-          (event) {
-            final data = event.snapshot.value;
-            final isAway =
-                data is Map &&
-                data.entries.any(
-                  (entry) => entry.key != _playerId && entry.value == false,
-                );
-            if (!isAway) {
-              absence?.cancel();
-              absence = null;
-            } else {
-              absence ??= Timer(_absenceGrace, left);
-            }
-          },
-          // Refused once the room is deleted; the status above tells that.
-          onError: (Object _) {},
-        ),
-      ]),
-      onCancel: () async {
-        absence?.cancel();
-        await Future.wait([
-          for (final subscription in subscriptions) subscription.cancel(),
-        ]);
-        await presence.onDisconnect().cancel();
-      },
-    );
-    return controller.stream;
-  }
+  Stream<void> watchOpponentLeft(String code) => Stream.multi((controller) {
+    final subscriptions = [
+      watchOpponentAway(
+        _database,
+        _room(code),
+        playerId: _playerId,
+        grace: _absenceGrace,
+      ).listen(controller.add, onError: controller.addError),
+      // Readable even once the room is gone, unlike the room itself.
+      _room(code).child(_statusKey).onValue.listen((event) {
+        if (event.snapshot.value == null) controller.add(null);
+      }, onError: controller.addError),
+    ];
+    controller.onCancel = () => Future.wait([
+      for (final subscription in subscriptions) subscription.cancel(),
+    ]);
+  });
 
   @override
   Future<void> leaveBattle(String code) => _room(code).remove();
 
   /// The first non-null value [parse] makes of the data at [ref], waiting
-  /// for it to be written if it is not there yet.
+  /// up to [timeout] for it to be written if it is not there yet.
   static Future<T> _firstWhere<T>(
     DatabaseReference ref,
+    Duration timeout,
     T? Function(Map<Object?, Object?> data) parse,
   ) async {
     final values = ref.onValue.map((event) {
       final data = event.snapshot.value;
       return data is Map<Object?, Object?> ? parse(data) : null;
     });
-    return (await values.firstWhere((value) => value != null))!;
+    return (await values
+        .firstWhere((value) => value != null)
+        .timeout(timeout))!;
   }
 
   static ShotResult? _parseResult(Object? value) {

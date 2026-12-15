@@ -99,26 +99,35 @@ class SeaBattleGameScreen extends StatelessWidget {
           listener: (context, state) => _tick(context),
         ),
         BlocListener<SeaBattleGameBloc, SeaBattleGameState>(
-          // Online the battle can stop early: back to the settings, with
-          // why.
           listenWhen: (previous, current) =>
               previous.interruption == null && current.interruption != null,
           listener: (context, state) {
-            unawaited(
-              showAppNotification(
-                context,
-                message: switch (state.interruption!) {
-                  .left => context.l10n.sea_battle_opponent_left,
-                  .connection => context.l10n.sea_battle_connection_lost,
-                },
-              ),
-            );
-            context.goNamed(SeaBattleSettingsScreen.routePath);
+            switch (state.interruption!) {
+              case .left:
+                context.pushReplacementNamed(
+                  SeaBattleResultScreen.routePath,
+                  extra: SeaBattleResultArgs(
+                    battle: state.battle,
+                    forfeit: true,
+                  ),
+                );
+              case .connection:
+                unawaited(
+                  showAppNotification(
+                    context,
+                    message: context.l10n.sea_battle_connection_lost,
+                  ),
+                );
+                context.goNamed(SeaBattleSettingsScreen.routePath);
+            }
           },
         ),
         BlocListener<SeaBattleGameBloc, SeaBattleGameState>(
+          // Only once settled: online, leaving the battle deletes the
+          // room, which the opponent may still be reading this player's
+          // fleet from.
           listenWhen: (previous, current) =>
-              !previous.battle.isOver && current.battle.isOver,
+              !previous.isSettled && current.isSettled,
           listener: (context, state) =>
               unawaited(_showResult(context, state.battle)),
         ),

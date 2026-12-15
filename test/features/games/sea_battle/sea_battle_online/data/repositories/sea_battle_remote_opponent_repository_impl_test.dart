@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/board_coordinate.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/fleet_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_board_entity.dart';
@@ -38,6 +40,7 @@ void main() {
       playerFleet: playerFleet,
       remoteDataSource: dataSource,
     );
+    when(() => dataSource.hasPlayerBeenPresent).thenReturn(true);
     when(() => dataSource.fireShot(code, any(), any()))
         .thenAnswer((_) async {});
     when(
@@ -178,6 +181,83 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('when the opponent seems gone', () {
+    final permissionDenied = FirebaseException(
+      plugin: 'firebase_database',
+      code: 'permission-denied',
+    );
+
+    Matcher failsWith(SeaBattleOpponentFailure reason) => throwsA(
+      isA<SeaBattleOpponentException>().having(
+        (error) => error.reason,
+        'reason',
+        reason,
+      ),
+    );
+
+    test('a shot that never comes means the opponent left', () async {
+      when(
+        () => dataSource.getOpponentShot(code, any()),
+      ).thenThrow(TimeoutException('no shot'));
+
+      await expectLater(
+        repository.getOpponentShot(const SeaBattleBoardEntity()),
+        failsWith(.left),
+      );
+    });
+
+    test('a player who was away lost the connection instead', () async {
+      when(() => dataSource.hasPlayerBeenPresent).thenReturn(false);
+      when(
+        () => dataSource.getOpponentShot(code, any()),
+      ).thenThrow(TimeoutException('no shot'));
+      when(
+        () => dataSource.fireShot(code, any(), any()),
+      ).thenThrow(permissionDenied);
+
+      await expectLater(
+        repository.getOpponentShot(const SeaBattleBoardEntity()),
+        failsWith(.connection),
+      );
+      await expectLater(
+        repository.answerPlayerShot(cell),
+        failsWith(.connection),
+      );
+    });
+
+    test('a shot that cannot be sent in time is a lost connection '
+        'when the player was away', () async {
+      when(() => dataSource.hasPlayerBeenPresent).thenReturn(false);
+      when(
+        () => dataSource.fireShot(code, any(), any()),
+      ).thenThrow(TimeoutException('offline'));
+
+      await expectLater(
+        repository.answerPlayerShot(cell),
+        failsWith(.connection),
+      );
+    });
+
+    test('the room vanishing after the player was away is their lost '
+        'connection, so both players never win', () async {
+      when(() => dataSource.hasPlayerBeenPresent).thenReturn(false);
+      when(
+        () => dataSource.watchOpponentLeft(code),
+      ).thenAnswer((_) => Stream.value(null));
+
+      await expectLater(
+        repository.watchOpponentLeft(),
+        emitsError(
+          isA<SeaBattleOpponentException>().having(
+            (error) => error.reason,
+            'reason',
+            SeaBattleOpponentFailure.connection,
+          ),
+        ),
+      );
+    });
   });
 
   test('a failed shot keeps its number', () async {

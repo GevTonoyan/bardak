@@ -25,9 +25,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// With a `turnTimeLimit` (online), every shot must come within it: when
 /// the player's time runs out, a random shot is fired for them. The
-/// opponent's own phone does the same for the opponent; when no shot
-/// comes even then, the opponent counts as gone. Closing the bloc leaves
-/// the battle, so the opponent is not kept waiting.
+/// opponent's own phone does the same for the opponent, and the opponent
+/// repository decides when they have been quiet too long. Closing the
+/// bloc leaves the battle, so the opponent is not kept waiting.
 class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
   SeaBattleGameBloc({
     required FleetEntity playerFleet,
@@ -41,7 +41,6 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     required this._leaveSeaBattleUseCase,
     SeaBattleSide? firstTurn,
     this._turnTimeLimit,
-    this._opponentGrace = const Duration(seconds: 10),
   }) : super(
          SeaBattleGameState(
            battle: startSeaBattleUseCase(playerFleet, firstTurn: firstTurn),
@@ -67,10 +66,6 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
   final WatchOpponentLeftUseCase _watchOpponentLeftUseCase;
   final LeaveSeaBattleUseCase _leaveSeaBattleUseCase;
   final Duration? _turnTimeLimit;
-
-  /// How long past the opponent's own time limit their shot is waited
-  /// for, allowing for the network, before they count as gone.
-  final Duration _opponentGrace;
 
   Future<void> _onFireShot(
     FireShot event,
@@ -132,6 +127,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         SeaBattleGameState(
           battle: state.battle,
           interruption: state.interruption,
+          isSettled: state.isSettled,
         ),
       );
       return;
@@ -149,6 +145,7 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         battle: state.battle,
         turnSecondsLeft: state.isPlaying ? secondsLeft : null,
         interruption: state.interruption,
+        isSettled: state.isSettled,
       ),
     );
 
@@ -156,21 +153,11 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     // not run out.
     if (emit.isDone || isClosed || !state.isPlaying) return;
 
+    // The opponent's time is kept by their own phone; waiting for their
+    // shot gives up on them when it does not come.
     if (state.battle.turn == .player) {
       add(FireShot(_getRandomShotUseCase(state.battle.opponentBoard)));
-      return;
     }
-
-    await Future<void>.delayed(_opponentGrace);
-    if (emit.isDone || isClosed || !state.isPlaying) return;
-    _interrupt(
-      emit,
-      const SeaBattleOpponentException(
-        .left,
-        cause: 'No shot came in time from the opponent',
-      ),
-      StackTrace.current,
-    );
   }
 
   Future<void> _onWatchOpponent(
@@ -224,8 +211,8 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
     add(const RunTurnTimer());
   }
 
-  /// Shows the opponent's fleet once the battle is over; otherwise starts
-  /// the next turn.
+  /// Shows the opponent's fleet once the battle is over, then settles it;
+  /// otherwise starts the next turn.
   Future<void> _finishShot(Emitter<SeaBattleGameState> emit) async {
     final battle = state.battle;
     if (!battle.isOver) return _startTurn(battle);
@@ -244,6 +231,14 @@ class SeaBattleGameBloc extends Bloc<SeaBattleGameEvent, SeaBattleGameState> {
         stackTrace: stackTrace,
       );
     }
+    if (isClosed) return;
+    emit(
+      SeaBattleGameState(
+        battle: state.battle,
+        interruption: state.interruption,
+        isSettled: true,
+      ),
+    );
   }
 
   /// Restarts the countdown, and queues the opponent's shot when the turn

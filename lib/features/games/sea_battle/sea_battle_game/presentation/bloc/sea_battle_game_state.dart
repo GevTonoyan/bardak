@@ -7,6 +7,7 @@ class SeaBattleGameState extends Equatable {
     required this.battle,
     this.turnSecondsLeft,
     this.interruption,
+    this.isSettled = false,
   });
 
   final SeaBattleEntity battle;
@@ -18,6 +19,11 @@ class SeaBattleGameState extends Equatable {
   /// Why the battle stopped before either fleet was sunk, if it did.
   final SeaBattleOpponentFailure? interruption;
 
+  /// Whether the battle is over and the opponent's fleet is revealed, or
+  /// never will be: nothing is left to wait for, so leaving the battle
+  /// takes nothing from the opponent.
+  final bool isSettled;
+
   /// Whether shots can still be fired: the battle is neither over nor
   /// interrupted.
   bool get isPlaying => !battle.isOver && interruption == null;
@@ -27,8 +33,14 @@ class SeaBattleGameState extends Equatable {
     battle: battle,
     turnSecondsLeft: turnSecondsLeft,
     interruption: interruption,
+    isSettled: isSettled,
   );
 
   @override
-  List<Object?> get props => [battle, turnSecondsLeft, interruption];
+  List<Object?> get props => [
+    battle,
+    turnSecondsLeft,
+    interruption,
+    isSettled,
+  ];
 }
