@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:bardak/core/di/di.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/board_coordinate.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/fleet_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_board_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/ship_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sources/player_absence_tracker.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sources/room_presence.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -87,7 +87,6 @@ class SeaBattleRemoteOpponentDataSourceImpl
   static const _missAtKey = 'missAt';
   static const _statusKey = 'status';
   static const _finishedStatus = 'finished';
-  static const _presenceKey = 'presence';
 
   /// How long the opponent may be disconnected, as on a train going
   /// through a tunnel, before they count as gone.
@@ -215,68 +214,23 @@ class SeaBattleRemoteOpponentDataSourceImpl
       });
 
   @override
-  Stream<void> watchOpponentLeft(String code) {
-    final presence = _room(code).child('$_presenceKey/$_playerId');
-    final subscriptions = <StreamSubscription<DatabaseEvent>>[];
-    Timer? absence;
-    late final StreamController<void> controller;
-
-    void left() {
-      if (!controller.isClosed) controller.add(null);
-    }
-
-    controller = StreamController<void>(
-      onListen: () => subscriptions.addAll([
-        // Marked present on every (re)connection; the server marks this
-        // player absent itself when the connection drops.
-        _database.ref('.info/connected').onValue.listen((event) async {
-          if (event.snapshot.value != true) return;
-          try {
-            await presence.onDisconnect().set(false);
-            await presence.set(true);
-          } on FirebaseException catch (error, stackTrace) {
-            // Refused once the room is deleted, as on coming back to a
-            // battle that ended meanwhile; the status below tells that.
-            logger.warning(
-              'Could not mark the player present in room $code',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }
-        }, onError: controller.addError),
-        // Readable even once the room is gone, unlike the room itself.
-        _room(code).child(_statusKey).onValue.listen((event) {
-          if (event.snapshot.value == null) left();
-        }, onError: controller.addError),
-        _room(code).child(_presenceKey).onValue.listen(
-          (event) {
-            final data = event.snapshot.value;
-            final isAway =
-                data is Map &&
-                data.entries.any(
-                  (entry) => entry.key != _playerId && entry.value == false,
-                );
-            if (!isAway) {
-              absence?.cancel();
-              absence = null;
-            } else {
-              absence ??= Timer(_absenceGrace, left);
-            }
-          },
-          // Refused once the room is deleted; the status above tells that.
-          onError: (Object _) {},
-        ),
-      ]),
-      onCancel: () async {
-        absence?.cancel();
-        await Future.wait([
-          for (final subscription in subscriptions) subscription.cancel(),
-        ]);
-        await presence.onDisconnect().cancel();
-      },
-    );
-    return controller.stream;
-  }
+  Stream<void> watchOpponentLeft(String code) => Stream.multi((controller) {
+    final subscriptions = [
+      watchOpponentAway(
+        _database,
+        _room(code),
+        playerId: _playerId,
+        grace: _absenceGrace,
+      ).listen(controller.add, onError: controller.addError),
+      // Readable even once the room is gone, unlike the room itself.
+      _room(code).child(_statusKey).onValue.listen((event) {
+        if (event.snapshot.value == null) controller.add(null);
+      }, onError: controller.addError),
+    ];
+    controller.onCancel = () => Future.wait([
+      for (final subscription in subscriptions) subscription.cancel(),
+    ]);
+  });
 
   @override
   Future<void> leaveBattle(String code) => _room(code).remove();

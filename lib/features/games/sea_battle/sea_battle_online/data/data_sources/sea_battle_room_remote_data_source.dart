@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' show Random;
 
 import 'package:bardak/core/di/di.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_online/data/data_sources/room_presence.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/exceptions/sea_battle_room_exception.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,6 +14,10 @@ abstract interface class SeaBattleRoomRemoteDataSource {
 
   Future<SeaBattleRoomEntity> joinRoom(String code);
 
+  /// The room as it changes; null once it is gone. While listened to,
+  /// keeps this player marked present, and closes the room once the other
+  /// player has been disconnected for too long, so neither is left
+  /// waiting for a player who is not coming back.
   Stream<SeaBattleRoomEntity?> watchRoom(String code);
 
   Future<void> leaveRoom(String code);
@@ -65,6 +70,11 @@ class SeaBattleRoomRemoteDataSourceImpl
 
   /// Rooms older than this are treated as gone.
   static const _roomLifetime = Duration(hours: 1);
+
+  /// How long the other player may be disconnected before the room is
+  /// closed. Generous, unlike in the battle: nothing is timed yet, and a
+  /// host who sent the invite from another app may be slow to come back.
+  static const _abandonGrace = Duration(minutes: 1);
 
   DatabaseReference _room(String code) => _database.ref('$_roomsPath/$code');
 
@@ -158,38 +168,62 @@ class SeaBattleRoomRemoteDataSourceImpl
   Stream<SeaBattleRoomEntity?> watchRoom(String code) async* {
     final playerId = await _signIn();
 
-    yield* _room(code).onValue.map((event) {
-      final data = event.snapshot.value;
-      if (data is! Map) return null;
-
-      final status = SeaBattleRoomStatus.fromString(
-        data[_statusKey] as String?,
-      );
-      if (status == null) return null;
-
-      final ready = data[_readyKey];
-      final readyIds = {
-        if (ready is Map)
-          for (final MapEntry(:key, :value) in ready.entries)
-            if (value == true) key,
-      };
-      final turn = data[_turnKey];
-
-      return SeaBattleRoomEntity(
-        code: code,
-        role: data[_hostKey] == playerId ? .host : .guest,
-        status: status,
-        hasOpponent: data[_guestKey] != null,
-        isPlayerReady: readyIds.contains(playerId),
-        isOpponentReady: readyIds.any((id) => id != playerId),
-        firstTurn: turn == null
-            ? null
-            : turn == playerId
-            ? .player
-            : .opponent,
-      );
+    yield* Stream.multi((controller) {
+      final subscriptions = [
+        _watchRoomValue(code, playerId).listen(
+          controller.add,
+          onError: controller.addError,
+          onDone: controller.close,
+        ),
+        watchOpponentAway(
+          _database,
+          _room(code),
+          playerId: playerId,
+          grace: _abandonGrace,
+        ).listen((_) {
+          // Closed for the other player too, should they come back.
+          _deleteRoom(code);
+          controller.add(null);
+        }, onError: controller.addError),
+      ];
+      controller.onCancel = () => Future.wait([
+        for (final subscription in subscriptions) subscription.cancel(),
+      ]);
     });
   }
+
+  Stream<SeaBattleRoomEntity?> _watchRoomValue(String code, String playerId) =>
+      _room(code).onValue.map((event) {
+        final data = event.snapshot.value;
+        if (data is! Map) return null;
+
+        final status = SeaBattleRoomStatus.fromString(
+          data[_statusKey] as String?,
+        );
+        if (status == null) return null;
+
+        final ready = data[_readyKey];
+        final readyIds = {
+          if (ready is Map)
+            for (final MapEntry(:key, :value) in ready.entries)
+              if (value == true) key,
+        };
+        final turn = data[_turnKey];
+
+        return SeaBattleRoomEntity(
+          code: code,
+          role: data[_hostKey] == playerId ? .host : .guest,
+          status: status,
+          hasOpponent: data[_guestKey] != null,
+          isPlayerReady: readyIds.contains(playerId),
+          isOpponentReady: readyIds.any((id) => id != playerId),
+          firstTurn: turn == null
+              ? null
+              : turn == playerId
+              ? .player
+              : .opponent,
+        );
+      });
 
   /// Deletes the room without waiting for the server: the database sends
   /// the deletion as soon as it can, even if the connection is down right
@@ -197,6 +231,11 @@ class SeaBattleRoomRemoteDataSourceImpl
   @override
   Future<void> leaveRoom(String code) async {
     await _signIn();
+    _deleteRoom(code);
+  }
+
+  /// Sends the room's deletion without waiting for it.
+  void _deleteRoom(String code) {
     unawaited(
       _room(code).remove().catchError((Object error, StackTrace stackTrace) {
         logger.error(
