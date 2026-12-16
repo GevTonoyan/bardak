@@ -1,6 +1,7 @@
 import 'package:bardak/core/di/di.dart';
 import 'package:bardak/core/logging/app_logger.dart';
 import 'package:bardak/core/logging/console_logger.dart';
+import 'package:bardak/features/analytics/data/data_sources/analytics_local_data_source.dart';
 import 'package:bardak/features/analytics/data/data_sources/analytics_remote_data_source.dart';
 import 'package:bardak/features/analytics/data/repositories/analytics_repository_impl.dart';
 import 'package:bardak/features/analytics/domain/entities/analytics_event.dart';
@@ -10,6 +11,9 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockAnalyticsRemoteDataSource extends Mock
     implements AnalyticsRemoteDataSource {}
+
+class _MockAnalyticsLocalDataSource extends Mock
+    implements AnalyticsLocalDataSource {}
 
 class _GameStarted extends AnalyticsEvent {
   const _GameStarted();
@@ -23,6 +27,7 @@ class _GameStarted extends AnalyticsEvent {
 
 void main() {
   late _MockAnalyticsRemoteDataSource remoteDataSource;
+  late _MockAnalyticsLocalDataSource localDataSource;
   late AnalyticsRepositoryImpl repository;
 
   setUpAll(() {
@@ -33,7 +38,11 @@ void main() {
 
   setUp(() {
     remoteDataSource = _MockAnalyticsRemoteDataSource();
-    repository = AnalyticsRepositoryImpl(remoteDataSource: remoteDataSource);
+    localDataSource = _MockAnalyticsLocalDataSource();
+    repository = AnalyticsRepositoryImpl(
+      remoteDataSource: remoteDataSource,
+      localDataSource: localDataSource,
+    );
   });
 
   test("sends an event's name and parameters", () async {
@@ -78,5 +87,26 @@ void main() {
       repository.logEvent(const _GameStarted()),
       throwsArgumentError,
     );
+  });
+
+  group('finished games', () {
+    test('are counted on from what the phone remembers', () async {
+      when(() => localDataSource.getGamesFinished()).thenReturn(2);
+      when(
+        () => localDataSource.updateGamesFinished(any()),
+      ).thenAnswer((_) async {});
+
+      expect(await repository.recordGameFinished(), 3);
+      verify(() => localDataSource.updateGamesFinished(3)).called(1);
+    });
+
+    test('count 0 when they cannot be counted', () async {
+      when(() => localDataSource.getGamesFinished()).thenReturn(0);
+      when(
+        () => localDataSource.updateGamesFinished(any()),
+      ).thenThrow(PlatformException(code: 'unavailable'));
+
+      expect(await repository.recordGameFinished(), 0);
+    });
   });
 }

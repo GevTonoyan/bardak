@@ -1,4 +1,5 @@
 import 'package:bardak/core/di/di.dart';
+import 'package:bardak/features/analytics/data/data_sources/analytics_local_data_source.dart';
 import 'package:bardak/features/analytics/data/data_sources/analytics_remote_data_source.dart';
 import 'package:bardak/features/analytics/domain/entities/analytics_event.dart';
 import 'package:bardak/features/analytics/domain/repositories/analytics_repository.dart';
@@ -9,9 +10,13 @@ import 'package:bardak/features/analytics/domain/repositories/analytics_reposito
 /// Only exceptions are swallowed: an invalid event name is an error in the
 /// code, left to fail loudly.
 class AnalyticsRepositoryImpl implements AnalyticsRepository {
-  const AnalyticsRepositoryImpl({required this._remoteDataSource});
+  const AnalyticsRepositoryImpl({
+    required this._remoteDataSource,
+    required this._localDataSource,
+  });
 
   final AnalyticsRemoteDataSource _remoteDataSource;
+  final AnalyticsLocalDataSource _localDataSource;
 
   @override
   Future<void> logEvent(AnalyticsEvent event) => _send(
@@ -30,6 +35,22 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     isEnabled ? 'enabled' : 'disabled',
     () => _remoteDataSource.updateAnalyticsEnabled(isEnabled: isEnabled),
   );
+
+  @override
+  Future<int> recordGameFinished() async {
+    try {
+      final count = _localDataSource.getGamesFinished() + 1;
+      await _localDataSource.updateGamesFinished(count);
+      return count;
+    } on Exception catch (error, stackTrace) {
+      logger.warning(
+        'Could not count the finished game',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return 0;
+    }
+  }
 
   Future<void> _send(String description, Future<void> Function() send) async {
     logger.debug('Analytics: $description');

@@ -6,6 +6,9 @@ import 'package:bardak/core/app_ui/theme/colors/app_color_scheme.dart';
 import 'package:bardak/core/app_ui/theme/text_styles/app_text_styles.dart';
 import 'package:bardak/core/localizations/app_locale.dart';
 import 'package:bardak/core/localizations/l10n/app_localizations.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/domain/entities/sudoku_board_entity.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/domain/entities/sudoku_saved_game_entity.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/domain/entities/sudoku_stats_entity.dart';
@@ -65,9 +68,13 @@ class _MockHasSavedSudokuGameUseCase extends Mock
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc {}
 
+class _MockAnalyticsBloc extends MockBloc<AnalyticsBlocEvent, void>
+    implements AnalyticsBloc {}
+
 void main() {
   late SudokuBoardEntity board;
   late int emptyIndex;
+  late _MockAnalyticsBloc analyticsBloc;
 
   setUpAll(() {
     registerFallbackValue(
@@ -95,6 +102,7 @@ void main() {
       random: Random(1),
     );
     emptyIndex = board.given.indexOf(false);
+    analyticsBloc = _MockAnalyticsBloc();
   });
 
   Future<SudokuBloc> pumpScreen(WidgetTester tester) async {
@@ -169,6 +177,7 @@ void main() {
               BlocProvider.value(value: bloc),
               BlocProvider.value(value: settingsBloc),
               BlocProvider<SettingsBloc>.value(value: appSettingsBloc),
+              BlocProvider<AnalyticsBloc>.value(value: analyticsBloc),
             ],
             child: const SudokuScreen(),
           ),
@@ -279,5 +288,36 @@ void main() {
     expect(bloc.state.board.values[emptyIndex], SudokuBoardEntity.empty);
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('analytics', () {
+    testWidgets('a game opened is a start', (tester) async {
+      await pumpScreen(tester);
+
+      verify(
+        () => analyticsBloc.add(
+          LogAnalytics(
+            GameStartEvent.sudoku(
+              boardSize: 'standard',
+              difficulty: 'medium',
+            ),
+          ),
+        ),
+      ).called(1);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a game left unfinished is a quit', (tester) async {
+      await pumpScreen(tester);
+
+      await tester.pumpWidget(const SizedBox());
+
+      verify(
+        () => analyticsBloc.add(
+          const LogAnalytics(GameQuitEvent(game: .sudoku, mode: 'standard')),
+        ),
+      ).called(1);
+    });
   });
 }

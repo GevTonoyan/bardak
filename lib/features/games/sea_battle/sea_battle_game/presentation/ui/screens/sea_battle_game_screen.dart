@@ -7,6 +7,9 @@ import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/board_coordinate.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/fleet_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/sea_battle_board_entity.dart';
@@ -20,6 +23,7 @@ import 'package:bardak/features/games/sea_battle/sea_battle_game/presentation/ui
 import 'package:bardak/features/games/sea_battle/sea_battle_game/presentation/ui/widgets/turn_arrow.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/domain/entities/sea_battle_bot_difficulty.dart';
+import 'package:bardak/features/games/sea_battle/sea_battle_settings/domain/entities/sea_battle_mode.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/presentation/ui/sea_battle_settings_screen.dart';
 import 'package:bardak/features/home/presentation/ui/home_screen.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_bloc.dart';
@@ -48,6 +52,8 @@ class SeaBattleGameArgs {
   /// The room the battle is played in, with who fires first; set only
   /// online.
   final SeaBattleRoomEntity? room;
+
+  SeaBattleMode get mode => room == null ? .solo : .online;
 }
 
 /// The battle: the opponent's board on top to fire at, with their ships
@@ -101,7 +107,20 @@ class SeaBattleGameScreen extends StatelessWidget {
           listenWhen: (previous, current) =>
               previous.interruption == null && current.interruption != null,
           listener: (context, state) {
-            switch (state.interruption!) {
+            final interruption = state.interruption!;
+            context.read<AnalyticsBloc>().add(
+              LogGameEnd(
+                GameEndEvent(
+                  game: .seaBattle,
+                  mode: args.mode.name,
+                  outcome: switch (interruption) {
+                    .left => .opponentLeft,
+                    .connection => .connectionLost,
+                  },
+                ),
+              ),
+            );
+            switch (interruption) {
               case .left:
                 context.pushReplacementNamed(
                   SeaBattleResultScreen.routePath,
@@ -127,8 +146,18 @@ class SeaBattleGameScreen extends StatelessWidget {
           // fleet from.
           listenWhen: (previous, current) =>
               !previous.isSettled && current.isSettled,
-          listener: (context, state) =>
-              unawaited(_showResult(context, state.battle)),
+          listener: (context, state) {
+            context.read<AnalyticsBloc>().add(
+              LogGameEnd(
+                GameEndEvent(
+                  game: .seaBattle,
+                  mode: args.mode.name,
+                  outcome: state.battle.winner == .player ? .won : .lost,
+                ),
+              ),
+            );
+            unawaited(_showResult(context, state.battle));
+          },
         ),
       ],
       child: PopScope(
@@ -200,7 +229,12 @@ void _tick(BuildContext context) {
 Future<void> _confirmExit(BuildContext context) async {
   await showExitGameSheet(
     context: context,
-    onConfirm: () => context.goNamed(HomeScreen.routePath),
+    onConfirm: () {
+      context.read<AnalyticsBloc>().add(
+        const LogAnalytics(GameQuitEvent(game: .seaBattle)),
+      );
+      context.goNamed(HomeScreen.routePath);
+    },
   );
 }
 

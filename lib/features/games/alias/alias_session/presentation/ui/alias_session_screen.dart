@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/alias/alias_session/domain/entities/alias_session_entity.dart';
 import 'package:bardak/features/games/alias/alias_session/presentation/bloc/alias_session_bloc/alias_session_bloc.dart';
 import 'package:bardak/features/games/alias/alias_session/presentation/bloc/alias_session_bloc/alias_session_state.dart';
@@ -52,33 +55,60 @@ class _AliasSessionScreenState extends State<AliasSessionScreen> {
       );
     }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        unawaited(
-          showExitGameSheet(
-            context: context,
-            onConfirm: () => context.pop(),
-          ),
-        );
-      },
-      child: BlocProvider(
-        create: (_) => AliasSessionBloc(initialSession: session),
-        child: BlocListener<AliasSessionBloc, AliasSessionState>(
-          listenWhen: (previous, current) =>
-              !previous.session.isGameFinished &&
-              current.session.isGameFinished,
-          listener: (context, state) {
-            final winningTeamIndex = state.session.winningTeamIndex;
-            if (winningTeamIndex == null) return;
-
-            context.goNamed(
-              AliasSummaryScreen.routePath,
-              extra: state.session.teams[winningTeamIndex].name,
+    return BlocProvider(
+      create: (_) => AliasSessionBloc(initialSession: session),
+      // Below the provider, so leaving can tell how far the game got.
+      child: Builder(
+        builder: (context) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            unawaited(
+              showExitGameSheet(
+                context: context,
+                onConfirm: () {
+                  final session = context
+                      .read<AliasSessionBloc>()
+                      .state
+                      .session;
+                  context.read<AnalyticsBloc>().add(
+                    LogAnalytics(
+                      GameQuitEvent(
+                        game: .alias,
+                        mode: session.aliasMode.name,
+                        stage: 'round_${session.currentRoundIndex + 1}',
+                      ),
+                    ),
+                  );
+                  context.pop();
+                },
+              ),
             );
           },
-          child: widget.child,
+          child: BlocListener<AliasSessionBloc, AliasSessionState>(
+            listenWhen: (previous, current) =>
+                !previous.session.isGameFinished &&
+                current.session.isGameFinished,
+            listener: (context, state) {
+              final winningTeamIndex = state.session.winningTeamIndex;
+              if (winningTeamIndex == null) return;
+
+              context.read<AnalyticsBloc>().add(
+                LogGameEnd(
+                  GameEndEvent(
+                    game: .alias,
+                    mode: state.session.aliasMode.name,
+                    outcome: .completed,
+                  ),
+                ),
+              );
+              context.goNamed(
+                AliasSummaryScreen.routePath,
+                extra: state.session.teams[winningTeamIndex].name,
+              );
+            },
+            child: widget.child,
+          ),
         ),
       ),
     );

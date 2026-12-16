@@ -12,6 +12,7 @@ import 'package:bardak/core/logging/app_bloc_observer.dart';
 import 'package:bardak/core/router/app_router.dart';
 import 'package:bardak/core/router/invite_links.dart';
 import 'package:bardak/features/analytics/domain/usecases/update_analytics_enabled_usecase.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
 import 'package:bardak/features/analytics/presentation/screen_view_tracker.dart';
 import 'package:bardak/features/app_review/domain/usecases/record_app_opened_usecase.dart';
 import 'package:bardak/features/app_review/presentation/cubit/in_app_review_cubit.dart';
@@ -107,6 +108,12 @@ void main() async {
         // review use case, so a single lazy instance serves every game screen.
         BlocProvider(
           create: (_) => sl<InAppReviewCubit>(),
+        ),
+        BlocProvider(
+          create: (_) => AnalyticsBloc(
+            logAnalyticsEventUseCase: sl(),
+            logGameEndUseCase: sl(),
+          ),
         ),
         BlocProvider(
           create: (_) => SettingsBloc(

@@ -6,6 +6,9 @@ import 'package:bardak/core/app_ui/widgets/app_spacings.dart';
 import 'package:bardak/core/app_ui/widgets/highlighted_text.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/app_review/domain/entities/review_game.dart';
 import 'package:bardak/features/app_review/presentation/cubit/in_app_review_cubit.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_bloc.dart';
@@ -56,6 +59,17 @@ class _SpyResultScreenState extends State<SpyResultScreen> {
       listenWhen: (previous, current) => current is SpyGameReady,
       listener: (context, state) {
         if (state is! SpyGameReady) return;
+        context.read<AnalyticsBloc>().add(
+          LogAnalytics(
+            GameStartEvent.spy(
+              players: state.session.players.length,
+              spies: state.session.players
+                  .where((player) => player.isSpy)
+                  .length,
+              roundDuration: state.session.roundDuration,
+            ),
+          ),
+        );
         context.goNamed(SpyRoleRevealScreen.routePath, extra: state.session);
       },
       child: GradientBackground(

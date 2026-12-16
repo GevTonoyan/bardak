@@ -11,4 +11,9 @@ abstract interface class AnalyticsRepository {
 
   /// Turns sending to analytics on or off. Remembered across launches.
   Future<void> updateAnalyticsEnabled({required bool isEnabled});
+
+  /// Counts one more game the player saw through, of any kind. Returns
+  /// how many they have now, counted on this phone, or 0 when the count
+  /// failed.
+  Future<int> recordGameFinished();
 }
