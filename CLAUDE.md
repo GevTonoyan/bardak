@@ -43,6 +43,7 @@ Game-loop features (alias_session, alias_card_round, alias_single_word_round) us
 | `alias_packs` | Full | Firestore (remote) + Hive (cache) |
 | `settings` | Full | SharedPreferences |
 | `app_review` | Full | SharedPreferences |
+| `analytics` | Full | Firebase Analytics (sends only in release builds) |
 | `pre_game` | Full | SharedPreferences |
 | `sudoku_settings` | Full | SharedPreferences |
 | `sudoku_game` | Game-loop | In-memory |

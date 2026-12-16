@@ -78,5 +78,11 @@
 	</array>
 	<key>UIStatusBarHidden</key>
 	<false/>
+	<!-- Analytics: off until main turns it on in release builds; screens
+	     are tracked by name from the router instead. -->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
 </dict>
 </plist>

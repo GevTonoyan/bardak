@@ -1,5 +1,6 @@
 import 'package:bardak/core/logging/app_logger.dart';
 import 'package:bardak/core/logging/console_logger.dart';
+import 'package:bardak/features/analytics/analytics_scope.dart';
 import 'package:bardak/features/app_review/app_review_scope.dart';
 import 'package:bardak/features/games/alias/alias_packs/alias_packs_scope.dart';
 import 'package:bardak/features/games/alias/alias_settings/alias_settings_scope.dart';
@@ -53,6 +54,7 @@ Future<void> injectDependencies() async {
       () => SettingsLocalDataSourceImpl(preferences: sl()),
     );
 
+  injectAnalyticsScope();
   injectAppReviewScope();
   injectOnboardingScope();
   injectAliasPacksScope();
