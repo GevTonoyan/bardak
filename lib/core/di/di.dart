@@ -1,9 +1,9 @@
 import 'package:bardak/core/logging/app_logger.dart';
 import 'package:bardak/core/logging/console_logger.dart';
 import 'package:bardak/features/app_review/app_review_scope.dart';
-import 'package:bardak/features/games/alias/game_settings/game_settings_scope.dart';
-import 'package:bardak/features/games/alias/team_setup/team_setup_scope.dart';
-import 'package:bardak/features/games/alias/word_packs/word_packs_scope.dart';
+import 'package:bardak/features/games/alias/alias_packs/alias_packs_scope.dart';
+import 'package:bardak/features/games/alias/alias_settings/alias_settings_scope.dart';
+import 'package:bardak/features/games/alias/alias_team_setup/alias_team_setup_scope.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/sea_battle_game_scope.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/sea_battle_online_scope.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_placement/sea_battle_placement_scope.dart';
@@ -55,9 +55,9 @@ Future<void> injectDependencies() async {
 
   injectAppReviewScope();
   injectOnboardingScope();
-  injectWordPacksScope();
-  injectTeamSetupScope();
-  injectGameSettingsScope();
+  injectAliasPacksScope();
+  injectAliasTeamSetupScope();
+  injectAliasSettingsScope();
   injectSpySettingsScope();
   injectSpyPacksScope();
   injectSudokuSettingsScope();

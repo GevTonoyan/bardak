@@ -61,7 +61,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get settings_localeEnglish => 'English';
 
   @override
-  String get settings_game_mode => 'Խաղի ռեժիմ';
+  String get alias_mode => 'Խաղի ռեժիմ';
 
   @override
   String get settings_round_time => 'Ռաունդի տևողություն';
@@ -78,10 +78,10 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get settings_points_to_win => 'Միավորներ հաղթանակի համար';
+  String get alias_points_to_win => 'Միավորներ հաղթանակի համար';
 
   @override
-  String get settings_allow_skipping => 'Բաց թողում';
+  String get alias_allow_skipping => 'Բաց թողում';
 
   @override
   String get themes => 'Գույներ';
@@ -138,10 +138,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get sounds => 'Ձայներ';
 
   @override
-  String get teams => 'Թիմեր';
+  String get alias_teams => 'Թիմեր';
 
   @override
-  String team_with_count(int number) {
+  String alias_team_with_count(int number) {
     return 'Թիմ $number';
   }
 
@@ -149,21 +149,18 @@ class AppLocalizationsAm extends AppLocalizations {
   String get alias => 'Ալիաս';
 
   @override
-  String get oneWordMode => 'Մեկ բառով';
+  String get alias_mode_classic => 'Դասական';
 
   @override
-  String get classicModeShort => 'Դասական';
+  String get alias_mode_one_word => 'Մեկ բառ';
 
   @override
-  String get oneWordModeShort => 'Մեկ բառ';
-
-  @override
-  String all_words_count(int count) {
+  String alias_all_words_count(int count) {
     return 'Բոլոր բառերը · $count';
   }
 
   @override
-  String easy_words_count(int count) {
+  String alias_easy_words_count(int count) {
     return 'Հեշտ բառեր · $count';
   }
 
@@ -470,59 +467,53 @@ class AppLocalizationsAm extends AppLocalizations {
   String get play_again => 'Խաղալ նորից';
 
   @override
-  String get change_pack => 'Փոխել հավաքածուն';
-
-  @override
-  String get game_rules => 'Խաղի կանոնները';
-
-  @override
-  String get singleModeRule1 =>
+  String get alias_rule_one_word_1 =>
       'Կենտրոնացե՛ք էկրանին հայտնված մեկ բառը բացատրելու վրա, մինչ թիմը փորձում է գուշակել այն';
 
   @override
-  String get singleModeRule2 =>
+  String get alias_rule_one_word_2 =>
       'Կարող եք բաց թողնել դժվար բառը՝ առաջ շարժվելու համար, բայց դա թիմին կարժենա մեկ միավոր';
 
   @override
-  String get cardModeRule1 =>
+  String get alias_rule_card_1 =>
       'Դիտե՛ք մեկ քարտի վրայի բառերի ցանկը և բացատրե՛ք դրանք ձեզ հարմար ցանկացած հերթականությամբ';
 
   @override
-  String get cardModeRule2 =>
+  String get alias_rule_card_2 =>
       'Թիմը պետք է ճիշտ գուշակի ցանկի բոլոր բառերը, մինչև հաջորդ քարտը հայտնվի';
 
   @override
-  String get generalRule1 =>
+  String get alias_rule_general_1 =>
       'Յուրաքանչյուր ճիշտ գուշակված բառ թիմին բերում է ուղիղ մեկ միավոր';
 
   @override
-  String get generalRule2 =>
+  String get alias_rule_general_2 =>
       'Օգտագործե՛ք հոմանիշներ, հականիշներ և ստեղծագործ նկարագրություններ՝ թիմին դեպի պատասխանն առաջնորդելու համար';
 
   @override
-  String get generalRule3 =>
+  String get alias_rule_general_3 =>
       'Երբեք մի՛ օգտագործեք թարգմանություններ, բառի արմատներ, մի՛ վանկարկեք տառերով և մի՛ մատնացույց արեք սենյակի առարկաները';
 
   @override
-  String get cardModeRule1Title => 'Բառերի ցանկ';
+  String get alias_rule_card_1_title => 'Բառերի ցանկ';
 
   @override
-  String get cardModeRule2Title => 'Ավարտե՛ք քարտը';
+  String get alias_rule_card_2_title => 'Ավարտե՛ք քարտը';
 
   @override
-  String get singleModeRule1Title => 'Մեկ առ մեկ';
+  String get alias_rule_one_word_1_title => 'Մեկ առ մեկ';
 
   @override
-  String get singleModeRule2Title => 'Բացթողման տուգանք';
+  String get alias_rule_one_word_2_title => 'Բացթողման տուգանք';
 
   @override
-  String get generalRule1Title => 'Վաստակե՛ք միավորներ';
+  String get alias_rule_general_1_title => 'Վաստակե՛ք միավորներ';
 
   @override
-  String get generalRule2Title => 'Ինչպես բացատրել';
+  String get alias_rule_general_2_title => 'Ինչպես բացատրել';
 
   @override
-  String get generalRule3Title => 'Խստիվ արգելված';
+  String get alias_rule_general_3_title => 'Խստիվ արգելված';
 
   @override
   String get spyRule1 =>
@@ -615,16 +606,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get rules_got_it => 'Հասկացա';
 
   @override
-  String get scoreboard => 'Հաշիվը';
+  String get alias_scoreboard => 'Հաշիվը';
 
   @override
-  String get next_team => 'Հաջորդ թիմը';
+  String get alias_next_team => 'Հաջորդ թիմը';
 
   @override
-  String get winner_reveal => 'Եվ հաղթողն է...';
+  String get alias_winner_reveal => 'Եվ հաղթողն է...';
 
   @override
-  String get no_words_left_error =>
+  String get alias_no_words_left_error =>
       'Այս թեմայում բառեր չեն մնացել։ Խնդրում ենք ընտրել այլ փաթեթ՝ նորից խաղալու համար:';
 
   @override
@@ -655,7 +646,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get round_stop_resume => 'Շարունակել';
 
   @override
-  String get errorEmptyTeamNames =>
+  String get alias_error_empty_team_names =>
       'Սպասիր, իսկ ովքե՞ր են խաղում: Լրացրեք բոլոր թիմերը:';
 
   @override

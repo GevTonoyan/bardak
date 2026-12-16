@@ -13,10 +13,10 @@ import 'package:bardak/core/router/app_router.dart';
 import 'package:bardak/core/router/invite_links.dart';
 import 'package:bardak/features/app_review/domain/usecases/record_app_opened_usecase.dart';
 import 'package:bardak/features/app_review/presentation/cubit/in_app_review_cubit.dart';
-import 'package:bardak/features/games/alias/game_settings/presentation/bloc/game_settings_bloc.dart';
-import 'package:bardak/features/games/alias/team_setup/presentation/bloc/team_setup_bloc.dart';
-import 'package:bardak/features/games/alias/word_packs/presentation/bloc/word_packs_bloc.dart';
-import 'package:bardak/features/games/alias/word_packs/presentation/bloc/word_packs_event.dart';
+import 'package:bardak/features/games/alias/alias_packs/presentation/bloc/alias_packs_bloc.dart';
+import 'package:bardak/features/games/alias/alias_packs/presentation/bloc/alias_packs_event.dart';
+import 'package:bardak/features/games/alias/alias_settings/presentation/bloc/alias_settings_bloc.dart';
+import 'package:bardak/features/games/alias/alias_team_setup/presentation/bloc/alias_team_setup_bloc.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/presentation/bloc/sea_battle_settings_bloc.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_bloc.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_event.dart';
@@ -83,12 +83,12 @@ void main() async {
       providers: [
         BlocProvider(
           lazy: false,
-          create: (_) => WordPacksBloc(
-            getWordPacksUseCase: sl(),
-            getFallbackWordPacksUseCase: sl(),
-            areWordPacksCachedUseCase: sl(),
-            downloadWordPacksUseCase: sl(),
-          )..add(const SyncWordPacks()),
+          create: (_) => AliasPacksBloc(
+            getAliasPacksUseCase: sl(),
+            getFallbackAliasPacksUseCase: sl(),
+            areAliasPacksCachedUseCase: sl(),
+            downloadAliasPacksUseCase: sl(),
+          )..add(const SyncAliasPacks()),
         ),
         // App-wide and stateless: it only relays "a game finished" to the
         // review use case, so a single lazy instance serves every game screen.
@@ -104,18 +104,19 @@ void main() async {
             openStoreListingUseCase: sl(),
           )..add(const LoadAppSettings()),
         ),
-        // TODO(GEVORG): make TeamSetupBloc available only where needed,
+        // TODO(GEVORG): make AliasTeamSetupBloc available only where needed,
         //  not for the whole tree
         BlocProvider(
-          create: (_) => TeamSetupBloc(getPredefinedTeamNamesUseCase: sl()),
+          create: (_) =>
+              AliasTeamSetupBloc(getPredefinedAliasTeamNamesUseCase: sl()),
         ),
         BlocProvider(
-          create: (_) => GameSettingsBloc(
-            getGameSettingsUseCase: sl(),
-            updateGameModeUseCase: sl(),
-            updateRoundDurationUseCase: sl(),
-            updatePointsToWinUseCase: sl(),
-            updateAllowSkippingUseCase: sl(),
+          create: (_) => AliasSettingsBloc(
+            getAliasSettingsUseCase: sl(),
+            updateAliasModeUseCase: sl(),
+            updateAliasRoundDurationUseCase: sl(),
+            updateAliasPointsToWinUseCase: sl(),
+            updateAliasAllowSkippingUseCase: sl(),
           ),
         ),
         BlocProvider(

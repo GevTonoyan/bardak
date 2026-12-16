@@ -162,8 +162,8 @@ lib/
 ├── features/
 │   ├── app_review/      # In-app review prompts
 │   ├── games/
-│   │   ├── alias/       # card_round, game_session, game_settings, rules,
-│   │   │                # single_word_round, team_setup, word_packs
+│   │   ├── alias/       # alias_card_round, alias_packs, alias_rules, alias_session,
+│   │   │                # alias_settings, alias_single_word_round, alias_team_setup
 │   │   ├── spy/         # spy_packs, spy_rules, spy_session, spy_settings
 │   │   └── sudoku/      # sudoku_game, sudoku_rules, sudoku_settings
 │   ├── home/            # Home screen / game picker

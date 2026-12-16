@@ -34,21 +34,21 @@ lib/feature_x/
 ```
 
 Presentation-only features (home, splash, rules) omit domain/data.
-Game-loop features (game_session, card_round, single_word_round) use domain entities directly — no persistence layer.
+Game-loop features (alias_session, alias_card_round, alias_single_word_round) use domain entities directly — no persistence layer.
 
 ## Features inventory
 
 | Feature | Type | Storage |
 |---------|------|---------|
-| `word_packs` | Full | Firestore (remote) + Hive (cache) |
+| `alias_packs` | Full | Firestore (remote) + Hive (cache) |
 | `settings` | Full | SharedPreferences |
 | `app_review` | Full | SharedPreferences |
 | `pre_game` | Full | SharedPreferences |
 | `sudoku_settings` | Full | SharedPreferences |
 | `sudoku_game` | Game-loop | In-memory |
-| `game_session` | Game-loop | In-memory |
-| `card_round` | Game-loop | In-memory |
-| `single_word_round` | Game-loop | In-memory |
+| `alias_session` | Game-loop | In-memory |
+| `alias_card_round` | Game-loop | In-memory |
+| `alias_single_word_round` | Game-loop | In-memory |
 | `home` / `rules` / `splash` / `themes` | Presentation-only | — |
 
 ## State management — BLoC rules
@@ -72,10 +72,10 @@ Consistency across features outweighs any individual preference. New code MUST f
 - Verb vocabulary — one canonical verb per intent, **regardless of data source** (local DB, cache, memory, and remote/network all use the same verb); never mix synonyms:
   - `Get<Noun>` — read data. Always `Get`, never `Fetch`/`Load`, whether the source is local or remote. Sync return when the repo is sync; `Future` when async.
   - `Update<Noun>` — persist a change. Always `Update`, never `Save`/`Change`.
-  - Boolean query — `Is…` / `Are…` / `Has…` (e.g. `AreWordPacksCachedUseCase`).
+  - Boolean query — `Is…` / `Are…` / `Has…` (e.g. `AreAliasPacksCachedUseCase`).
   - Other commands — imperative verb for the effect (`RecordAppOpenedUseCase`, `OpenStoreListingUseCase`). Avoid `On…` (event-handler phrasing, not a command).
-- Params: a use case with arguments declares `<UseCaseName without "UseCase">Params` in the **same file**. Noun must match the use case (`AreWordPacksCachedUseCase` → `AreWordPacksCachedParams`).
-- The same domain noun is spelled identically across use case, params, repository method, and entity (`WordPacks`, never `Packs` in some places).
+- Params: a use case with arguments declares `<UseCaseName without "UseCase">Params` in the **same file**. Noun must match the use case (`AreAliasPacksCachedUseCase` → `AreAliasPacksCachedParams`).
+- The same domain noun is spelled identically across use case, params, repository method, and entity (`AliasPacks`, never `Packs` in some places).
 
 ### BLoC / Cubit
 - Default to `Bloc`. Use `Cubit` only for a trivial method-call state machine — and it still has a dedicated `<Feature>State` class (never a raw entity as the state type).
@@ -83,7 +83,7 @@ Consistency across features outweighs any individual preference. New code MUST f
 
 ### Events
 - Base: `sealed class <Feature>Event extends Equatable`.
-- Subclasses: **imperative, verb-first, no `Event` suffix** — `LoadGameSettings`, `ChangeLocale`, `ToggleWord`, `PurchaseTheme` (not `AddTeamsEvent`, not past-tense `WordToggled`).
+- Subclasses: **imperative, verb-first, no `Event` suffix** — `LoadAliasSettings`, `ChangeLocale`, `ToggleWord`, `PurchaseTheme` (not `AddTeamsEvent`, not past-tense `WordToggled`).
 - The "load this feature's data" trigger is always `Load<Thing>` — the use-case verb `Get` (and `Cache`) belong to use cases, not events.
 
 ### States
@@ -122,15 +122,17 @@ All routes in `lib/router/app_router.dart`. Route path and name are `static cons
 
 Current route tree:
 ```
-/splash → /home → /settings, /rules, /themes
-                → /sudokuSettings → /sudoku → /sudokuWin
-                → /gameSettings → /setupTeamNames → /wordPacks → /languageSelect
-                → /gameSession (ShellRoute) → /countdown, /cardRound, /singleWordRound
-                                            → /roundOverview → /roundReview
-                → /gameSummary
+/splash → /home → /settings, /themes
+                → /aliasRules, /spyRules, /sudokuRules, /seaBattleRules
+                → /aliasSettings → /aliasTeamSetup → /aliasPacks → /aliasLanguageSelect
+                → /aliasSession (ShellRoute) → /aliasRoundOverview, /aliasCountdown,
+                                               /aliasCardRound, /aliasSingleWordRound,
+                                               /aliasRoundReview
+                → /aliasSummary
+                → /sudokuSettings → /sudoku → /sudokuWin, /sudokuGameOver
 ```
 
-`ShellRoute` keeps `GameSessionBloc` alive across all round screens.
+`ShellRoute` keeps `AliasSessionBloc` alive across all round screens.
 Pass complex data via `state.extra` (typed arg classes). Never encode domain entities in query params.
 
 ## Design system
@@ -431,7 +433,7 @@ After editing `.arb` files, run `flutter gen-l10n` (or `flutter pub get` trigger
   the one allowed `sl` lookup outside the DI locations listed above, BLoCs
   included. **Never** `print()`, `debugPrint()` or `dart:developer` `log()`
   (only `ConsoleLogger` itself uses `log()`). Tests that reach a logging
-  path register `ConsoleLogger` in `setUpAll` (see `word_packs_bloc_test`).
+  path register `ConsoleLogger` in `setUpAll` (see `alias_packs_bloc_test`).
 - `very_good_analysis` lint rules are active — warnings are expected and will be fixed incrementally. Do not suppress them with `// ignore` unless truly necessary.
 
 ## Code generation

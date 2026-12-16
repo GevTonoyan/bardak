@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_localeEnglish => 'English';
 
   @override
-  String get settings_game_mode => 'Game Mode';
+  String get alias_mode => 'Game Mode';
 
   @override
   String get settings_round_time => 'Round Time';
@@ -78,10 +78,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settings_points_to_win => 'Points to Win';
+  String get alias_points_to_win => 'Points to Win';
 
   @override
-  String get settings_allow_skipping => 'Allow Skipping';
+  String get alias_allow_skipping => 'Allow Skipping';
 
   @override
   String get themes => 'Themes';
@@ -138,10 +138,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sounds => 'Sounds';
 
   @override
-  String get teams => 'Teams';
+  String get alias_teams => 'Teams';
 
   @override
-  String team_with_count(int number) {
+  String alias_team_with_count(int number) {
     return 'Team $number';
   }
 
@@ -149,21 +149,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alias => 'Alias';
 
   @override
-  String get oneWordMode => 'One word';
+  String get alias_mode_classic => 'Classic';
 
   @override
-  String get classicModeShort => 'Classic';
+  String get alias_mode_one_word => 'One Word';
 
   @override
-  String get oneWordModeShort => 'One Word';
-
-  @override
-  String all_words_count(int count) {
+  String alias_all_words_count(int count) {
     return 'All words · $count';
   }
 
   @override
-  String easy_words_count(int count) {
+  String alias_easy_words_count(int count) {
     return 'Easy words · $count';
   }
 
@@ -472,59 +469,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get play_again => 'Play again';
 
   @override
-  String get change_pack => 'Change pack';
-
-  @override
-  String get game_rules => 'Game Rules';
-
-  @override
-  String get singleModeRule1 =>
+  String get alias_rule_one_word_1 =>
       'Focus on explaining a single word on the screen while your team tries to guess it';
 
   @override
-  String get singleModeRule2 =>
+  String get alias_rule_one_word_2 =>
       'You can skip a difficult word to keep moving, but it will cost your team one point';
 
   @override
-  String get cardModeRule1 =>
+  String get alias_rule_card_1 =>
       'View a list of words on a single card and explain them in whichever order you prefer';
 
   @override
-  String get cardModeRule2 =>
+  String get alias_rule_card_2 =>
       'Your team must correctly guess every word on the list before the next card appears';
 
   @override
-  String get generalRule1 =>
+  String get alias_rule_general_1 =>
       'Every correctly guessed word earns your team exactly one point';
 
   @override
-  String get generalRule2 =>
+  String get alias_rule_general_2 =>
       'Use synonyms, antonyms, and creative descriptions to guide your team to the answer';
 
   @override
-  String get generalRule3 =>
+  String get alias_rule_general_3 =>
       'Never use translations, root words, spell by letters, or point to objects in the room';
 
   @override
-  String get cardModeRule1Title => 'List of Words';
+  String get alias_rule_card_1_title => 'List of Words';
 
   @override
-  String get cardModeRule2Title => 'Clear the Card';
+  String get alias_rule_card_2_title => 'Clear the Card';
 
   @override
-  String get singleModeRule1Title => 'One at a Time';
+  String get alias_rule_one_word_1_title => 'One at a Time';
 
   @override
-  String get singleModeRule2Title => 'Skip Penalties';
+  String get alias_rule_one_word_2_title => 'Skip Penalties';
 
   @override
-  String get generalRule1Title => 'Earn Points';
+  String get alias_rule_general_1_title => 'Earn Points';
 
   @override
-  String get generalRule2Title => 'How to Explain';
+  String get alias_rule_general_2_title => 'How to Explain';
 
   @override
-  String get generalRule3Title => 'Strictly Banned';
+  String get alias_rule_general_3_title => 'Strictly Banned';
 
   @override
   String get spyRule1 =>
@@ -617,16 +608,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_got_it => 'Got it';
 
   @override
-  String get scoreboard => 'Score';
+  String get alias_scoreboard => 'Score';
 
   @override
-  String get next_team => 'Next team';
+  String get alias_next_team => 'Next team';
 
   @override
-  String get winner_reveal => 'And the winner is...';
+  String get alias_winner_reveal => 'And the winner is...';
 
   @override
-  String get no_words_left_error =>
+  String get alias_no_words_left_error =>
       'Sorry, words are finished. You can try with another topic.';
 
   @override
@@ -657,7 +648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get round_stop_resume => 'Resume';
 
   @override
-  String get errorEmptyTeamNames =>
+  String get alias_error_empty_team_names =>
       'Wait, who\'s playing? Enter all team names!';
 
   @override

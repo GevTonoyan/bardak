@@ -68,7 +68,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings_localeEnglish => 'English';
 
   @override
-  String get settings_game_mode => 'Режим игры';
+  String get alias_mode => 'Режим игры';
 
   @override
   String get settings_round_time => 'Время раунда';
@@ -85,10 +85,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settings_points_to_win => 'Очки для победы';
+  String get alias_points_to_win => 'Очки для победы';
 
   @override
-  String get settings_allow_skipping => 'Пропуск слов';
+  String get alias_allow_skipping => 'Пропуск слов';
 
   @override
   String get themes => 'Темы';
@@ -145,10 +145,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sounds => 'Звуки';
 
   @override
-  String get teams => 'Команды';
+  String get alias_teams => 'Команды';
 
   @override
-  String team_with_count(int number) {
+  String alias_team_with_count(int number) {
     return 'Команда $number';
   }
 
@@ -156,21 +156,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get alias => 'Алиас';
 
   @override
-  String get oneWordMode => 'Одним словом';
+  String get alias_mode_classic => 'Классический';
 
   @override
-  String get classicModeShort => 'Классический';
+  String get alias_mode_one_word => 'Одно слово';
 
   @override
-  String get oneWordModeShort => 'Одно слово';
-
-  @override
-  String all_words_count(int count) {
+  String alias_all_words_count(int count) {
     return 'Все слова · $count';
   }
 
   @override
-  String easy_words_count(int count) {
+  String alias_easy_words_count(int count) {
     return 'Лёгкие слова · $count';
   }
 
@@ -481,59 +478,53 @@ class AppLocalizationsRu extends AppLocalizations {
   String get play_again => 'Играть снова';
 
   @override
-  String get change_pack => 'Сменить набор';
-
-  @override
-  String get game_rules => 'Правила игры';
-
-  @override
-  String get singleModeRule1 =>
+  String get alias_rule_one_word_1 =>
       'Сосредоточьтесь на объяснении одного слова на экране, пока команда пытается его угадать';
 
   @override
-  String get singleModeRule2 =>
+  String get alias_rule_one_word_2 =>
       'Можно пропустить трудное слово, чтобы двигаться дальше, но это будет стоить команде одного очка';
 
   @override
-  String get cardModeRule1 =>
+  String get alias_rule_card_1 =>
       'На карточке — список слов; объясняйте их в любом удобном порядке';
 
   @override
-  String get cardModeRule2 =>
+  String get alias_rule_card_2 =>
       'Команда должна верно угадать все слова из списка, прежде чем появится следующая карточка';
 
   @override
-  String get generalRule1 =>
+  String get alias_rule_general_1 =>
       'Каждое верно угаданное слово приносит команде ровно одно очко';
 
   @override
-  String get generalRule2 =>
+  String get alias_rule_general_2 =>
       'Используйте синонимы, антонимы и творческие описания, чтобы подвести команду к ответу';
 
   @override
-  String get generalRule3 =>
+  String get alias_rule_general_3 =>
       'Никогда не используйте переводы, однокоренные слова, произношение по буквам и не указывайте на предметы в комнате';
 
   @override
-  String get cardModeRule1Title => 'Список слов';
+  String get alias_rule_card_1_title => 'Список слов';
 
   @override
-  String get cardModeRule2Title => 'Отгадайте карточку';
+  String get alias_rule_card_2_title => 'Отгадайте карточку';
 
   @override
-  String get singleModeRule1Title => 'По одному';
+  String get alias_rule_one_word_1_title => 'По одному';
 
   @override
-  String get singleModeRule2Title => 'Штраф за пропуск';
+  String get alias_rule_one_word_2_title => 'Штраф за пропуск';
 
   @override
-  String get generalRule1Title => 'Зарабатывайте очки';
+  String get alias_rule_general_1_title => 'Зарабатывайте очки';
 
   @override
-  String get generalRule2Title => 'Как объяснять';
+  String get alias_rule_general_2_title => 'Как объяснять';
 
   @override
-  String get generalRule3Title => 'Строго запрещено';
+  String get alias_rule_general_3_title => 'Строго запрещено';
 
   @override
   String get spyRule1 =>
@@ -626,16 +617,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rules_got_it => 'Понятно';
 
   @override
-  String get scoreboard => 'Счёт';
+  String get alias_scoreboard => 'Счёт';
 
   @override
-  String get next_team => 'Следующая команда';
+  String get alias_next_team => 'Следующая команда';
 
   @override
-  String get winner_reveal => 'И победителем становится...';
+  String get alias_winner_reveal => 'И победителем становится...';
 
   @override
-  String get no_words_left_error =>
+  String get alias_no_words_left_error =>
       'Извините, слова закончились. Вы можете попробовать с другой тематикой.';
 
   @override
@@ -666,7 +657,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get round_stop_resume => 'Продолжить';
 
   @override
-  String get errorEmptyTeamNames =>
+  String get alias_error_empty_team_names =>
       'Подождите, а кто играет? Введите названия команд!';
 
   @override

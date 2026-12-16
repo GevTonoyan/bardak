@@ -79,7 +79,7 @@ Add `GoRoute` to `lib/router/app_router.dart`. Path and name are `static const` 
 
 1. `lib/$ARGUMENTS/domain/entities/${ARGUMENTS}_entity.dart` — pure Dart entity
 2. `lib/$ARGUMENTS/presentation/bloc/` — BLoC with constructor params (words, duration, etc.), no use cases
-3. Route in `app_router.dart` — read params from `GameSessionBloc` state
+3. Route in `app_router.dart` — read params from `AliasSessionBloc` state
 4. No scope file needed
 
 ---

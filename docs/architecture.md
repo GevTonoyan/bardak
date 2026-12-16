@@ -53,14 +53,14 @@ and composed through feature scope functions.
 flowchart LR
   main["main.dart\n(app start)"] --> di["injectDependencies()\ndi.dart"]
   di --> core["Core:\nSettingsBloc deps\nSharedPreferences"]
-  di --> ws["injectWordPacksScope()"]
+  di --> ws["injectAliasPacksScope()"]
   di --> rs["injectRewardsScope()"]
   di --> ps["injectPreGameScope()"]
   di --> ts["injectThemesScope()"]
 
-  ws --> WordPacksRepo
-  ws --> WordPacksLocalDS
-  ws --> WordPacksRemoteDS
+  ws --> AliasPacksRepo
+  ws --> AliasPacksLocalDS
+  ws --> AliasPacksRemoteDS
 
   rs --> RewardsRepo
   rs --> RewardsLocalDS
@@ -88,27 +88,27 @@ flowchart TD
   Home --> Rules
   Home --> Rewards
   Home --> Themes
-  Home --> GameSettings
+  Home --> AliasSettings
 
-  GameSettings --> SetupTeams
-  SetupTeams --> WordPacks
-  WordPacks --> LanguageSelect
+  AliasSettings --> SetupTeams
+  SetupTeams --> AliasPacks
+  AliasPacks --> LanguageSelect
 
-  SetupTeams -->|starts game| GameSession
+  SetupTeams -->|starts game| AliasSession
 
-  subgraph GameSession["GameSession ShellRoute\n(GameSessionBloc lives here)"]
+  subgraph AliasSession["AliasSession ShellRoute\n(AliasSessionBloc lives here)"]
     RoundOverview --> Countdown
-    Countdown --> CardRound
-    Countdown --> SingleWordRound
-    CardRound --> RoundReview
-    SingleWordRound --> RoundReview
-    RoundReview --> RoundOverview
+    Countdown --> AliasCardRound
+    Countdown --> AliasSingleWordRound
+    AliasCardRound --> AliasRoundReview
+    AliasSingleWordRound --> AliasRoundReview
+    AliasRoundReview --> RoundOverview
   end
 
-  GameSession --> GameSummary
+  AliasSession --> GameSummary
 ```
 
-A **ShellRoute** wraps all in-game screens so `GameSessionBloc` persists across
+A **ShellRoute** wraps all in-game screens so `AliasSessionBloc` persists across
 round navigation without rebuilding.
 
 ---
@@ -120,7 +120,7 @@ round navigation without rebuilding.
 | BLoC / Cubit | Responsibility |
 |---|---|
 | `SettingsBloc` | App & game settings persistence |
-| `WordPacksBloc` | Word pack caching and loading |
+| `AliasPacksBloc` | Word pack caching and loading |
 | `PreGameBloc` | Team names, game mode selection |
 | `ThemesBloc` | Purchased theme tracking |
 | `RewardsCubit` | Coin balance management |
@@ -129,10 +129,10 @@ round navigation without rebuilding.
 
 | BLoC | Scope | Created from |
 |---|---|---|
-| `GameSessionBloc` | Game session shell | `GameSessionScreen` builder |
-| `RoundReviewBloc` | Review screen | `RoundReviewScreen` pageBuilder |
-| `CardRoundBloc` | Card round screen | `CardRoundScreen` pageBuilder |
-| `SingleWordRoundBloc` | Single word screen | `SingleWordRoundScreen` pageBuilder |
+| `AliasSessionBloc` | Game session shell | `AliasSessionScreen` builder |
+| `AliasRoundReviewBloc` | Review screen | `AliasRoundReviewScreen` pageBuilder |
+| `AliasCardRoundBloc` | Card round screen | `AliasCardRoundScreen` pageBuilder |
+| `AliasSingleWordRoundBloc` | Single word screen | `AliasSingleWordRoundScreen` pageBuilder |
 
 ### BLoC Event/State pattern
 
@@ -180,7 +180,7 @@ Access tokens only through context extensions — never use raw `Color(...)` or
 | Coin balance | SharedPreferences | `rewards` |
 | Purchased themes | SharedPreferences | `themes` |
 | Team names | SharedPreferences | `pre_game` |
-| Game session state | In-memory only | `game_session` |
+| Game session state | In-memory only | `alias_session` |
 
 ---
 
