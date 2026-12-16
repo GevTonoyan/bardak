@@ -36,7 +36,7 @@
   "settings_localeArmenian": "Հայերեն",
   "settings_localeRussian": "Русский",
   "settings_localeEnglish": "English",
-  "settings_game_mode": "Game Mode",
+  "alias_mode": "Game Mode",
   "settings_round_time": "Round Time",
   "settings_players": "Players",
   "settings_spies": "Spies",
@@ -48,8 +48,8 @@
       }
     }
   },
-  "settings_points_to_win": "Points to Win",
-  "settings_allow_skipping": "Allow Skipping",
+  "alias_points_to_win": "Points to Win",
+  "alias_allow_skipping": "Allow Skipping",
   "themes": "Themes",
   "theme_main": "Main",
   "theme_purple": "Purple",
@@ -68,9 +68,9 @@
   "theme_grey": "Grey",
   "languages": "Languages",
   "sounds": "Sounds",
-  "teams": "Teams",
-  "team_with_count": "Team {number}",
-  "@team_with_count": {
+  "alias_teams": "Teams",
+  "alias_team_with_count": "Team {number}",
+  "@alias_team_with_count": {
     "placeholders": {
       "number": {
         "type": "int"
@@ -78,19 +78,18 @@
     }
   },
   "alias": "Alias",
-  "oneWordMode": "One word",
-  "classicModeShort": "Classic",
-  "oneWordModeShort": "One Word",
-  "all_words_count": "All words · {count}",
-  "easy_words_count": "Easy words · {count}",
-  "@all_words_count": {
+  "alias_mode_classic": "Classic",
+  "alias_mode_one_word": "One Word",
+  "alias_all_words_count": "All words · {count}",
+  "alias_easy_words_count": "Easy words · {count}",
+  "@alias_all_words_count": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "@easy_words_count": {
+  "@alias_easy_words_count": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -222,22 +221,20 @@
   "spy_delete_pack": "Delete pack",
   "spy_delete_pack_confirm": "Delete this pack? This can't be undone.",
   "play_again": "Play again",
-  "change_pack": "Change pack",
-  "game_rules": "Game Rules",
-  "singleModeRule1": "Focus on explaining a single word on the screen while your team tries to guess it",
-  "singleModeRule2": "You can skip a difficult word to keep moving, but it will cost your team one point",
-  "cardModeRule1": "View a list of words on a single card and explain them in whichever order you prefer",
-  "cardModeRule2": "Your team must correctly guess every word on the list before the next card appears",
-  "generalRule1": "Every correctly guessed word earns your team exactly one point",
-  "generalRule2": "Use synonyms, antonyms, and creative descriptions to guide your team to the answer",
-  "generalRule3": "Never use translations, root words, spell by letters, or point to objects in the room",
-  "cardModeRule1Title": "List of Words",
-  "cardModeRule2Title": "Clear the Card",
-  "singleModeRule1Title": "One at a Time",
-  "singleModeRule2Title": "Skip Penalties",
-  "generalRule1Title": "Earn Points",
-  "generalRule2Title": "How to Explain",
-  "generalRule3Title": "Strictly Banned",
+  "alias_rule_one_word_1": "Focus on explaining a single word on the screen while your team tries to guess it",
+  "alias_rule_one_word_2": "You can skip a difficult word to keep moving, but it will cost your team one point",
+  "alias_rule_card_1": "View a list of words on a single card and explain them in whichever order you prefer",
+  "alias_rule_card_2": "Your team must correctly guess every word on the list before the next card appears",
+  "alias_rule_general_1": "Every correctly guessed word earns your team exactly one point",
+  "alias_rule_general_2": "Use synonyms, antonyms, and creative descriptions to guide your team to the answer",
+  "alias_rule_general_3": "Never use translations, root words, spell by letters, or point to objects in the room",
+  "alias_rule_card_1_title": "List of Words",
+  "alias_rule_card_2_title": "Clear the Card",
+  "alias_rule_one_word_1_title": "One at a Time",
+  "alias_rule_one_word_2_title": "Skip Penalties",
+  "alias_rule_general_1_title": "Earn Points",
+  "alias_rule_general_2_title": "How to Explain",
+  "alias_rule_general_3_title": "Strictly Banned",
   "spyRule1": "Most players receive the exact same secret word while the hidden spies see nothing",
   "spyRule2": "Take turns asking another player an open-ended or yes/no question about the word",
   "spyRule3": "Alternatively, play by taking turns saying a word or phrase related to the secret word",
@@ -264,10 +261,10 @@
   "sudokuRule6Title": "Choose a Level",
   "rules_next": "Next",
   "rules_got_it": "Got it",
-  "scoreboard": "Score",
-  "next_team": "Next team",
-  "winner_reveal": "And the winner is...",
-  "no_words_left_error": "Sorry, words are finished. You can try with another topic.",
+  "alias_scoreboard": "Score",
+  "alias_next_team": "Next team",
+  "alias_winner_reveal": "And the winner is...",
+  "alias_no_words_left_error": "Sorry, words are finished. You can try with another topic.",
   "downloadWordsNetworkError": "You need to download the words first. Please check your internet connection and try again.",
   "exit_game_title": "Leave the game?",
   "exit_game_description": "Are you sure you want to finish the current game?",
@@ -276,7 +273,7 @@
   "round_stop_description": "Stop the timer and see results? Your points will be saved.",
   "round_stop_confirm": "Finish",
   "round_stop_resume": "Resume",
-  "errorEmptyTeamNames": "Wait, who's playing? Enter all team names!",
+  "alias_error_empty_team_names": "Wait, who's playing? Enter all team names!",
   "feedback": "Feedback",
   "feedback_email_error": "No email app found. Please send feedback to bardak.support@gmail.com",
   "rateApp": "Rate Us",

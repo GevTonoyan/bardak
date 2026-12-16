@@ -190,11 +190,11 @@ abstract class AppLocalizations {
   /// **'English'**
   String get settings_localeEnglish;
 
-  /// No description provided for @settings_game_mode.
+  /// No description provided for @alias_mode.
   ///
   /// In en, this message translates to:
   /// **'Game Mode'**
-  String get settings_game_mode;
+  String get alias_mode;
 
   /// No description provided for @settings_round_time.
   ///
@@ -220,17 +220,17 @@ abstract class AppLocalizations {
   /// **'{count} min'**
   String unit_min(int count);
 
-  /// No description provided for @settings_points_to_win.
+  /// No description provided for @alias_points_to_win.
   ///
   /// In en, this message translates to:
   /// **'Points to Win'**
-  String get settings_points_to_win;
+  String get alias_points_to_win;
 
-  /// No description provided for @settings_allow_skipping.
+  /// No description provided for @alias_allow_skipping.
   ///
   /// In en, this message translates to:
   /// **'Allow Skipping'**
-  String get settings_allow_skipping;
+  String get alias_allow_skipping;
 
   /// No description provided for @themes.
   ///
@@ -340,17 +340,17 @@ abstract class AppLocalizations {
   /// **'Sounds'**
   String get sounds;
 
-  /// No description provided for @teams.
+  /// No description provided for @alias_teams.
   ///
   /// In en, this message translates to:
   /// **'Teams'**
-  String get teams;
+  String get alias_teams;
 
-  /// No description provided for @team_with_count.
+  /// No description provided for @alias_team_with_count.
   ///
   /// In en, this message translates to:
   /// **'Team {number}'**
-  String team_with_count(int number);
+  String alias_team_with_count(int number);
 
   /// No description provided for @alias.
   ///
@@ -358,35 +358,29 @@ abstract class AppLocalizations {
   /// **'Alias'**
   String get alias;
 
-  /// No description provided for @oneWordMode.
-  ///
-  /// In en, this message translates to:
-  /// **'One word'**
-  String get oneWordMode;
-
-  /// No description provided for @classicModeShort.
+  /// No description provided for @alias_mode_classic.
   ///
   /// In en, this message translates to:
   /// **'Classic'**
-  String get classicModeShort;
+  String get alias_mode_classic;
 
-  /// No description provided for @oneWordModeShort.
+  /// No description provided for @alias_mode_one_word.
   ///
   /// In en, this message translates to:
   /// **'One Word'**
-  String get oneWordModeShort;
+  String get alias_mode_one_word;
 
-  /// No description provided for @all_words_count.
+  /// No description provided for @alias_all_words_count.
   ///
   /// In en, this message translates to:
   /// **'All words · {count}'**
-  String all_words_count(int count);
+  String alias_all_words_count(int count);
 
-  /// No description provided for @easy_words_count.
+  /// No description provided for @alias_easy_words_count.
   ///
   /// In en, this message translates to:
   /// **'Easy words · {count}'**
-  String easy_words_count(int count);
+  String alias_easy_words_count(int count);
 
   /// No description provided for @spyMode.
   ///
@@ -952,101 +946,89 @@ abstract class AppLocalizations {
   /// **'Play again'**
   String get play_again;
 
-  /// No description provided for @change_pack.
-  ///
-  /// In en, this message translates to:
-  /// **'Change pack'**
-  String get change_pack;
-
-  /// No description provided for @game_rules.
-  ///
-  /// In en, this message translates to:
-  /// **'Game Rules'**
-  String get game_rules;
-
-  /// No description provided for @singleModeRule1.
+  /// No description provided for @alias_rule_one_word_1.
   ///
   /// In en, this message translates to:
   /// **'Focus on explaining a single word on the screen while your team tries to guess it'**
-  String get singleModeRule1;
+  String get alias_rule_one_word_1;
 
-  /// No description provided for @singleModeRule2.
+  /// No description provided for @alias_rule_one_word_2.
   ///
   /// In en, this message translates to:
   /// **'You can skip a difficult word to keep moving, but it will cost your team one point'**
-  String get singleModeRule2;
+  String get alias_rule_one_word_2;
 
-  /// No description provided for @cardModeRule1.
+  /// No description provided for @alias_rule_card_1.
   ///
   /// In en, this message translates to:
   /// **'View a list of words on a single card and explain them in whichever order you prefer'**
-  String get cardModeRule1;
+  String get alias_rule_card_1;
 
-  /// No description provided for @cardModeRule2.
+  /// No description provided for @alias_rule_card_2.
   ///
   /// In en, this message translates to:
   /// **'Your team must correctly guess every word on the list before the next card appears'**
-  String get cardModeRule2;
+  String get alias_rule_card_2;
 
-  /// No description provided for @generalRule1.
+  /// No description provided for @alias_rule_general_1.
   ///
   /// In en, this message translates to:
   /// **'Every correctly guessed word earns your team exactly one point'**
-  String get generalRule1;
+  String get alias_rule_general_1;
 
-  /// No description provided for @generalRule2.
+  /// No description provided for @alias_rule_general_2.
   ///
   /// In en, this message translates to:
   /// **'Use synonyms, antonyms, and creative descriptions to guide your team to the answer'**
-  String get generalRule2;
+  String get alias_rule_general_2;
 
-  /// No description provided for @generalRule3.
+  /// No description provided for @alias_rule_general_3.
   ///
   /// In en, this message translates to:
   /// **'Never use translations, root words, spell by letters, or point to objects in the room'**
-  String get generalRule3;
+  String get alias_rule_general_3;
 
-  /// No description provided for @cardModeRule1Title.
+  /// No description provided for @alias_rule_card_1_title.
   ///
   /// In en, this message translates to:
   /// **'List of Words'**
-  String get cardModeRule1Title;
+  String get alias_rule_card_1_title;
 
-  /// No description provided for @cardModeRule2Title.
+  /// No description provided for @alias_rule_card_2_title.
   ///
   /// In en, this message translates to:
   /// **'Clear the Card'**
-  String get cardModeRule2Title;
+  String get alias_rule_card_2_title;
 
-  /// No description provided for @singleModeRule1Title.
+  /// No description provided for @alias_rule_one_word_1_title.
   ///
   /// In en, this message translates to:
   /// **'One at a Time'**
-  String get singleModeRule1Title;
+  String get alias_rule_one_word_1_title;
 
-  /// No description provided for @singleModeRule2Title.
+  /// No description provided for @alias_rule_one_word_2_title.
   ///
   /// In en, this message translates to:
   /// **'Skip Penalties'**
-  String get singleModeRule2Title;
+  String get alias_rule_one_word_2_title;
 
-  /// No description provided for @generalRule1Title.
+  /// No description provided for @alias_rule_general_1_title.
   ///
   /// In en, this message translates to:
   /// **'Earn Points'**
-  String get generalRule1Title;
+  String get alias_rule_general_1_title;
 
-  /// No description provided for @generalRule2Title.
+  /// No description provided for @alias_rule_general_2_title.
   ///
   /// In en, this message translates to:
   /// **'How to Explain'**
-  String get generalRule2Title;
+  String get alias_rule_general_2_title;
 
-  /// No description provided for @generalRule3Title.
+  /// No description provided for @alias_rule_general_3_title.
   ///
   /// In en, this message translates to:
   /// **'Strictly Banned'**
-  String get generalRule3Title;
+  String get alias_rule_general_3_title;
 
   /// No description provided for @spyRule1.
   ///
@@ -1204,29 +1186,29 @@ abstract class AppLocalizations {
   /// **'Got it'**
   String get rules_got_it;
 
-  /// No description provided for @scoreboard.
+  /// No description provided for @alias_scoreboard.
   ///
   /// In en, this message translates to:
   /// **'Score'**
-  String get scoreboard;
+  String get alias_scoreboard;
 
-  /// No description provided for @next_team.
+  /// No description provided for @alias_next_team.
   ///
   /// In en, this message translates to:
   /// **'Next team'**
-  String get next_team;
+  String get alias_next_team;
 
-  /// No description provided for @winner_reveal.
+  /// No description provided for @alias_winner_reveal.
   ///
   /// In en, this message translates to:
   /// **'And the winner is...'**
-  String get winner_reveal;
+  String get alias_winner_reveal;
 
-  /// No description provided for @no_words_left_error.
+  /// No description provided for @alias_no_words_left_error.
   ///
   /// In en, this message translates to:
   /// **'Sorry, words are finished. You can try with another topic.'**
-  String get no_words_left_error;
+  String get alias_no_words_left_error;
 
   /// No description provided for @downloadWordsNetworkError.
   ///
@@ -1276,11 +1258,11 @@ abstract class AppLocalizations {
   /// **'Resume'**
   String get round_stop_resume;
 
-  /// No description provided for @errorEmptyTeamNames.
+  /// No description provided for @alias_error_empty_team_names.
   ///
   /// In en, this message translates to:
   /// **'Wait, who\'s playing? Enter all team names!'**
-  String get errorEmptyTeamNames;
+  String get alias_error_empty_team_names;
 
   /// No description provided for @feedback.
   ///

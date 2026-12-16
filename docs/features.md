@@ -18,9 +18,9 @@ graph LR
   end
 
   subgraph GameLoop["Game Loop\n(domain entities + presentation)"]
-    GS[game_session]
-    CR[card_round]
-    SWR[single_word_round]
+    GS[alias_session]
+    CR[alias_card_round]
+    SWR[alias_single_word_round]
   end
 
   subgraph PresentationOnly["Presentation Only"]
@@ -40,8 +40,8 @@ Persists and provides game rules and app preferences (locale, color theme, sound
 
 ```mermaid
 flowchart TB
-  SettingsBloc -->|GetGameSettingsUseCase| SettingsRepository
-  SettingsBloc -->|UpdateGameSettingsUseCase| SettingsRepository
+  SettingsBloc -->|GetAliasSettingsUseCase| SettingsRepository
+  SettingsBloc -->|UpdateAliasSettingsUseCase| SettingsRepository
   SettingsBloc -->|GetAppSettingsUseCase| SettingsRepository
   SettingsBloc -->|UpdateAppSettingsUseCase| SettingsRepository
   SettingsRepository -.->|impl| SettingsRepositoryImpl
@@ -52,7 +52,7 @@ flowchart TB
 **Entities**
 
 - `AppSettingsEntity` — locale (`AppLocale`), color scheme (`AppColorScheme`)
-- `GameSettingsEntity` — `roundDuration`, `pointsToWin`, `allowSkipping`,
+- `AliasSettingsEntity` — `roundDuration`, `pointsToWin`, `allowSkipping`,
   `penaltyForSkipping`, `wordsPerCard`
 
 **Use Cases** (4)
@@ -61,13 +61,13 @@ flowchart TB
 |---|---|
 | `GetAppSettingsUseCase` | read |
 | `UpdateAppSettingsUseCase` | write |
-| `GetGameSettingsUseCase` | read |
+| `GetAliasSettingsUseCase` | read |
 | `UpdateGameSettingUseCase` | write |
 
 **BLoC states**
 
 ```
-SettingsState(appSettings, gameSettings)   ← single state class with copyWith
+SettingsState(appSettings, aliasSettings)   ← single state class with copyWith
 ```
 
 **Screens:** `SettingsScreen`, `AppLanguagesList`
@@ -83,36 +83,36 @@ Supports per-locale packs with sync detection.
 
 ```mermaid
 flowchart TB
-  WordPacksBloc -->|ArePacksCachedUseCase| WordPacksRepository
-  WordPacksBloc -->|FetchAndCacheWordPacksUseCase| WordPacksRepository
-  WordPacksBloc -->|GetWordPacksUseCase| WordPacksRepository
-  WordPacksRepository -.->|impl| WordPacksRepositoryImpl
-  WordPacksRepositoryImpl --> WordPacksLocalDataSourceImpl
-  WordPacksRepositoryImpl --> WordPacksRemoteDataSourceImpl
-  WordPacksLocalDataSourceImpl --> Hive
-  WordPacksRemoteDataSourceImpl --> Firestore
+  AliasPacksBloc -->|ArePacksCachedUseCase| AliasPacksRepository
+  AliasPacksBloc -->|FetchAndCacheAliasPacksUseCase| AliasPacksRepository
+  AliasPacksBloc -->|GetAliasPacksUseCase| AliasPacksRepository
+  AliasPacksRepository -.->|impl| AliasPacksRepositoryImpl
+  AliasPacksRepositoryImpl --> AliasPacksLocalDataSourceImpl
+  AliasPacksRepositoryImpl --> AliasPacksRemoteDataSourceImpl
+  AliasPacksLocalDataSourceImpl --> Hive
+  AliasPacksRemoteDataSourceImpl --> Firestore
 ```
 
 **Entities**
 
-- `WordPackEntity` — `id`, `name`, `words: List<String>`, `image`, `imageBlurHash`
-- `WordPackInfoResultEntity` — `packs: List<WordPackEntity>`, locale
-- `WordPacksFallbacks` — static fallback packs when network unavailable
+- `AliasPackEntity` — `id`, `name`, `words: List<String>`, `image`, `imageBlurHash`
+- `WordPackInfoResultEntity` — `packs: List<AliasPackEntity>`, locale
+- `AliasPacksFallbacks` — static fallback packs when network unavailable
 
 **Use Cases** (3)
 
 | Use Case | Notes |
 |---|---|
 | `ArePacksCachedUseCase` | checks Hive + sync staleness |
-| `FetchAndCacheWordPacksUseCase` | Firestore → Hive |
-| `GetWordPacksUseCase` | reads from Hive cache |
+| `FetchAndCacheAliasPacksUseCase` | Firestore → Hive |
+| `GetAliasPacksUseCase` | reads from Hive cache |
 
 **BLoC states** (sealed)
 
 ```
-WordPacksInitial
-WordPacksLoaded(packs, locale)
-WordPacksNotCached(fallbackPacks, error?)   ← degraded offline mode
+AliasPacksInitial
+AliasPacksLoaded(packs, locale)
+AliasPacksNotCached(fallbackPacks, error?)   ← degraded offline mode
 ```
 
 **Startup flow**
@@ -120,23 +120,23 @@ WordPacksNotCached(fallbackPacks, error?)   ← degraded offline mode
 ```mermaid
 sequenceDiagram
   participant App as main.dart
-  participant Bloc as WordPacksBloc
+  participant Bloc as AliasPacksBloc
   participant Local as Hive
   participant Remote as Firestore
 
-  App->>Bloc: CacheWordPacksIfNeeded
+  App->>Bloc: CacheAliasPacksIfNeeded
   Bloc->>Local: arePacksCached(locale)
   alt not cached or stale
-    Bloc->>Remote: fetchWordPacks(locale)
-    Remote-->>Bloc: List<WordPackEntity>
-    Bloc->>Local: cacheWordPacks
+    Bloc->>Remote: fetchAliasPacks(locale)
+    Remote-->>Bloc: List<AliasPackEntity>
+    Bloc->>Local: cacheAliasPacks
   end
-  Bloc->>Local: getWordPacks(locale)
+  Bloc->>Local: getAliasPacks(locale)
   Local-->>Bloc: WordPackInfoResultEntity
-  Bloc-->>App: WordPacksLoaded
+  Bloc-->>App: AliasPacksLoaded
 ```
 
-**Screens:** `WordPackScreen`, `LanguageSelectScreen`
+**Screens:** `AliasPacksScreen`, `AliasLanguageSelectScreen`
 
 ---
 
@@ -148,7 +148,7 @@ Collects game mode, team names, and word pack selection before starting a sessio
 
 ```mermaid
 flowchart TB
-  PreGameBloc -->|GetPredefinedTeamNamesUseCase| TeamNamesRepository
+  PreGameBloc -->|GetPredefinedAliasTeamNamesUseCase| TeamNamesRepository
   TeamNamesRepository -.->|impl| TeamNamesRepositoryImpl
   TeamNamesRepositoryImpl --> TeamNamesLocalDataSourceImpl
   TeamNamesLocalDataSourceImpl --> SharedPreferences
@@ -156,9 +156,9 @@ flowchart TB
 
 **Entity**
 
-- `PreGameEntity` — `gameMode: GameMode`, `teams: List<String>`, selected word pack & locale
+- `PreGameEntity` — `aliasMode: AliasMode`, `teams: List<String>`, selected word pack & locale
 
-**Game modes:** `cardRound`, `singleWord`
+**Game modes:** `aliasCardRound`, `singleWord`
 
 **BLoC states** (sealed)
 
@@ -168,18 +168,18 @@ PreGameLoaded(preGameEntity)
 PreGameUpdated(preGameEntity)
 ```
 
-**Screens:** `GameSettingsScreen`, `SetupTeamNamesScreen`
+**Screens:** `AliasSettingsScreen`, `SetupTeamNamesScreen`
 
 **Pre-game navigation flow**
 
 ```mermaid
 flowchart LR
-  Home -->|select mode| GameSettings
-  GameSettings --> SetupTeamNames
-  SetupTeamNames --> WordPacks
-  WordPacks --> LanguageSelect
-  LanguageSelect -->|back| WordPacks
-  SetupTeamNames -->|play| GameSession
+  Home -->|select mode| AliasSettings
+  AliasSettings --> SetupTeamNames
+  SetupTeamNames --> AliasPacks
+  AliasPacks --> LanguageSelect
+  LanguageSelect -->|back| AliasPacks
+  SetupTeamNames -->|play| AliasSession
 ```
 
 ---
@@ -273,19 +273,19 @@ and win condition detection. State is **in-memory only** — no persistence laye
 
 ```mermaid
 flowchart TB
-  ShellRoute -->|provides| GameSessionBloc
-  GameSessionBloc --> GameSessionEntity
-  GameSessionBloc -->|navigates to| CardRoundBloc
-  GameSessionBloc -->|navigates to| SingleWordRoundBloc
-  GameSessionBloc -->|navigates to| RoundReviewBloc
-  CardRoundBloc -->|RoundCompleted| GameSessionBloc
-  SingleWordRoundBloc -->|RoundCompleted| GameSessionBloc
-  RoundReviewBloc -->|ReviewConfirmed| GameSessionBloc
+  ShellRoute -->|provides| AliasSessionBloc
+  AliasSessionBloc --> AliasSessionEntity
+  AliasSessionBloc -->|navigates to| AliasCardRoundBloc
+  AliasSessionBloc -->|navigates to| AliasSingleWordRoundBloc
+  AliasSessionBloc -->|navigates to| AliasRoundReviewBloc
+  AliasCardRoundBloc -->|RoundCompleted| AliasSessionBloc
+  AliasSingleWordRoundBloc -->|RoundCompleted| AliasSessionBloc
+  AliasRoundReviewBloc -->|ReviewConfirmed| AliasSessionBloc
 ```
 
 **Entities**
 
-- `GameSessionEntity` — full mutable game state
+- `AliasSessionEntity` — full mutable game state
   - `teamStates: List<AliasTeamStateEntity>`
   - `currentTeamIndex`, `currentRoundIndex`
   - `words: List<String>`, `pendingReviewWords`
@@ -300,11 +300,11 @@ flowchart TB
 stateDiagram-v2
   [*] --> RoundOverview : game starts
   RoundOverview --> Countdown : team ready
-  Countdown --> CardRound : gameMode=card
-  Countdown --> SingleWordRound : gameMode=singleWord
-  CardRound --> RoundReview : time up
-  SingleWordRound --> RoundReview : time up
-  RoundReview --> RoundOverview : next team
+  Countdown --> AliasCardRound : aliasMode=card
+  Countdown --> AliasSingleWordRound : aliasMode=singleWord
+  AliasCardRound --> AliasRoundReview : time up
+  AliasSingleWordRound --> AliasRoundReview : time up
+  AliasRoundReview --> RoundOverview : next team
   RoundOverview --> GameSummary : winner found
   GameSummary --> [*]
 ```
@@ -312,19 +312,19 @@ stateDiagram-v2
 **Win condition:** first team to reach `pointsToWin`; ties extend play until one
 team leads at round end.
 
-**Screens:** `GameSessionScreen` (shell), `RoundOverviewScreen`, `CountdownScreen`,
-`RoundReviewScreen`, `GameSummaryScreen`
+**Screens:** `AliasSessionScreen` (shell), `AliasRoundOverviewScreen`, `AliasCountdownScreen`,
+`AliasRoundReviewScreen`, `AliasSummaryScreen`
 
 ---
 
 ## 7. Card Round
 
 Displays a card of multiple words simultaneously. Player marks each as guessed or skipped.
-Words and settings are passed from `GameSessionBloc` at route creation time.
+Words and settings are passed from `AliasSessionBloc` at route creation time.
 
 **Entity**
 
-- `CardRoundEntity` — `words: List<String>`, `wordsPerCard: int`, `soundsEnabled: bool`
+- `AliasCardRoundEntity` — `words: List<String>`, `wordsPerCard: int`, `soundsEnabled: bool`
 
 **BLoC events** (sealed)
 
@@ -336,12 +336,12 @@ CompleteRoundRequested
 **BLoC states** (sealed)
 
 ```
-CardRoundInitial
-CardRoundInProgress(currentCard, remainingWords, guessedCount, timer)
-CardRoundCompleted(reviewedWords, score)
+AliasCardRoundInitial
+AliasCardRoundInProgress(currentCard, remainingWords, guessedCount, timer)
+AliasCardRoundCompleted(reviewedWords, score)
 ```
 
-**Screen:** `CardRoundScreen`
+**Screen:** `AliasCardRoundScreen`
 
 ---
 
@@ -367,12 +367,12 @@ CompleteRound
 **BLoC states** (sealed)
 
 ```
-SingleWordRoundInitial
-SingleWordRoundInProgress(currentWord, remainingSeconds, score)
-SingleWordRoundCompleted(reviewedWords, score)
+AliasSingleWordRoundInitial
+AliasSingleWordRoundInProgress(currentWord, remainingSeconds, score)
+AliasSingleWordRoundCompleted(reviewedWords, score)
 ```
 
-**Screen:** `SingleWordRoundScreen`
+**Screen:** `AliasSingleWordRoundScreen`
 
 ---
 
@@ -381,7 +381,7 @@ SingleWordRoundCompleted(reviewedWords, score)
 Entry point after splash. Displays game modes and navigates to settings, rewards, and themes.
 
 - No domain or data layer.
-- Reads `WordPacksBloc` and `SettingsBloc` state to enable/disable game start.
+- Reads `AliasPacksBloc` and `SettingsBloc` state to enable/disable game start.
 - **Screen:** `HomeScreen`
 
 ---
@@ -398,7 +398,7 @@ Initial loading screen. Waits for dependencies and navigates to `HomeScreen`.
 
 Static screen showing Alias game rules. Content is localized.
 
-- **Screen:** `RulesScreen`
+- **Screen:** `AliasRulesScreen`
 
 ---
 
@@ -411,9 +411,9 @@ Static screen showing Alias game rules. Content is localized.
 | pre_game | ✅ | ✅ | ✅ (1) | ✅ SharedPrefs | ✅ | ✅ Bloc | ✅ |
 | rewards | ✅ | ✅ | ✅ (2) | ✅ SharedPrefs | ✅ | ✅ Cubit | ✅ |
 | themes | — | ✅ | ✅ (2) | ✅ SharedPrefs | ✅ | ✅ Bloc | ✅ |
-| game_session | ✅ | — | — | — | — | ✅ Bloc ×2 | ✅ |
-| card_round | ✅ | — | — | — | — | ✅ Bloc | ✅ |
-| single_word_round | — | — | — | — | — | ✅ Bloc | ✅ |
+| alias_session | ✅ | — | — | — | — | ✅ Bloc ×2 | ✅ |
+| alias_card_round | ✅ | — | — | — | — | ✅ Bloc | ✅ |
+| alias_single_word_round | — | — | — | — | — | ✅ Bloc | ✅ |
 | home | — | — | — | — | — | — | ✅ |
 | splash | — | — | — | — | — | — | ✅ |
 | rules | — | — | — | — | — | — | ✅ |

@@ -6,10 +6,10 @@ import 'package:bardak/core/app_ui/widgets/app_spacings.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
-import 'package:bardak/features/games/alias/game_settings/domain/entities/game_mode.dart';
-import 'package:bardak/features/games/alias/game_settings/presentation/bloc/game_settings_bloc.dart';
-import 'package:bardak/features/games/alias/game_settings/presentation/bloc/game_settings_event.dart';
-import 'package:bardak/features/games/alias/game_settings/presentation/ui/game_settings_screen.dart';
+import 'package:bardak/features/games/alias/alias_settings/domain/entities/alias_mode.dart';
+import 'package:bardak/features/games/alias/alias_settings/presentation/bloc/alias_settings_bloc.dart';
+import 'package:bardak/features/games/alias/alias_settings/presentation/bloc/alias_settings_event.dart';
+import 'package:bardak/features/games/alias/alias_settings/presentation/ui/alias_settings_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_settings/presentation/ui/sea_battle_settings_screen.dart';
 import 'package:bardak/features/games/spy/spy_settings/presentation/ui/spy_settings_screen.dart';
 import 'package:bardak/features/games/sudoku/sudoku_settings/presentation/ui/sudoku_settings_screen.dart';
@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         label: l10n.alias,
                         color: colors.green,
                         onPressed: () =>
-                            _navigateToGameSettings(context, .card),
+                            _navigateToAliasSettings(context, .card),
                       ),
                       height20,
                       AppButton(
@@ -147,8 +147,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _navigateToGameSettings(BuildContext context, GameMode gameMode) {
-    context.read<GameSettingsBloc>().add(ChangeGameMode(gameMode));
-    unawaited(context.pushNamed(GameSettingsScreen.routePath));
+  void _navigateToAliasSettings(BuildContext context, AliasMode aliasMode) {
+    context.read<AliasSettingsBloc>().add(ChangeAliasMode(aliasMode));
+    unawaited(context.pushNamed(AliasSettingsScreen.routePath));
   }
 }

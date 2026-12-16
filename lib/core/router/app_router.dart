@@ -1,24 +1,24 @@
 import 'package:bardak/core/di/di.dart';
 import 'package:bardak/core/router/invite_links.dart';
 import 'package:bardak/core/router/navigation_guards.dart';
-import 'package:bardak/features/games/alias/card_round/presentation/bloc/card_round_bloc/card_round_bloc.dart';
-import 'package:bardak/features/games/alias/card_round/presentation/ui/card_round_screen.dart';
-import 'package:bardak/features/games/alias/game_session/domain/entities/game_session_entity.dart';
-import 'package:bardak/features/games/alias/game_session/domain/entities/reviewed_word.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/bloc/game_session_bloc/game_session_bloc.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/bloc/round_review_bloc/round_review_bloc.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/ui/countdown_screen.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/ui/game_session_screen.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/ui/game_summary_screen.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/ui/round_overview_screen.dart';
-import 'package:bardak/features/games/alias/game_session/presentation/ui/round_review_screen.dart';
-import 'package:bardak/features/games/alias/game_settings/presentation/ui/game_settings_screen.dart';
-import 'package:bardak/features/games/alias/rules/presentation/ui/rules_screen.dart';
-import 'package:bardak/features/games/alias/single_word_round/presentation/bloc/single_word_round_bloc/single_word_round_bloc.dart';
-import 'package:bardak/features/games/alias/single_word_round/presentation/ui/single_word_round_screen.dart';
-import 'package:bardak/features/games/alias/team_setup/presentation/ui/team_setup_screen.dart';
-import 'package:bardak/features/games/alias/word_packs/presentation/ui/language_select_screen.dart';
-import 'package:bardak/features/games/alias/word_packs/presentation/ui/word_packs_screen.dart';
+import 'package:bardak/features/games/alias/alias_card_round/presentation/bloc/alias_card_round_bloc/alias_card_round_bloc.dart';
+import 'package:bardak/features/games/alias/alias_card_round/presentation/ui/alias_card_round_screen.dart';
+import 'package:bardak/features/games/alias/alias_packs/presentation/ui/alias_language_select_screen.dart';
+import 'package:bardak/features/games/alias/alias_packs/presentation/ui/alias_packs_screen.dart';
+import 'package:bardak/features/games/alias/alias_rules/presentation/ui/alias_rules_screen.dart';
+import 'package:bardak/features/games/alias/alias_session/domain/entities/alias_session_entity.dart';
+import 'package:bardak/features/games/alias/alias_session/domain/entities/reviewed_word.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/bloc/alias_round_review_bloc/alias_round_review_bloc.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/bloc/alias_session_bloc/alias_session_bloc.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_countdown_screen.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_round_overview_screen.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_round_review_screen.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_session_screen.dart';
+import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_summary_screen.dart';
+import 'package:bardak/features/games/alias/alias_settings/presentation/ui/alias_settings_screen.dart';
+import 'package:bardak/features/games/alias/alias_single_word_round/presentation/bloc/alias_single_word_round_bloc/alias_single_word_round_bloc.dart';
+import 'package:bardak/features/games/alias/alias_single_word_round/presentation/ui/alias_single_word_round_screen.dart';
+import 'package:bardak/features/games/alias/alias_team_setup/presentation/ui/alias_team_setup_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/repositories/sea_battle_opponent_repository.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/fire_at_opponent_usecase.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/usecases/get_opponent_fleet_usecase.dart';
@@ -74,7 +74,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
-final gameSessionNavigatorKey = GlobalKey<NavigatorState>();
+final aliasSessionNavigatorKey = GlobalKey<NavigatorState>();
 final spySessionNavigatorKey = GlobalKey<NavigatorState>();
 
 /// The app's router, created once in `main` by [createAppRouter].
@@ -140,10 +140,10 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
           },
         ),
         GoRoute(
-          path: RulesScreen.routePath,
-          name: RulesScreen.routePath,
+          path: AliasRulesScreen.routePath,
+          name: AliasRulesScreen.routePath,
           pageBuilder: (context, state) =>
-              const MaterialPage(child: RulesScreen()),
+              const MaterialPage(child: AliasRulesScreen()),
         ),
         GoRoute(
           path: SpyRulesScreen.routePath,
@@ -164,28 +164,28 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
               const MaterialPage(child: SeaBattleRulesScreen()),
         ),
         GoRoute(
-          path: GameSettingsScreen.routePath,
-          name: GameSettingsScreen.routePath,
-          pageBuilder: (context, state) => const GameSettingsScreen(),
+          path: AliasSettingsScreen.routePath,
+          name: AliasSettingsScreen.routePath,
+          pageBuilder: (context, state) => const AliasSettingsScreen(),
           routes: [
             GoRoute(
-              path: TeamSetupScreen.routePath,
-              name: TeamSetupScreen.routePath,
-              pageBuilder: (context, state) => const TeamSetupScreen(),
+              path: AliasTeamSetupScreen.routePath,
+              name: AliasTeamSetupScreen.routePath,
+              pageBuilder: (context, state) => const AliasTeamSetupScreen(),
               routes: [
                 GoRoute(
-                  path: WordPackScreen.routePath,
-                  name: WordPackScreen.routePath,
+                  path: AliasPacksScreen.routePath,
+                  name: AliasPacksScreen.routePath,
                   routes: [
                     GoRoute(
-                      path: LanguageSelectScreen.routePath,
-                      name: LanguageSelectScreen.routePath,
+                      path: AliasLanguageSelectScreen.routePath,
+                      name: AliasLanguageSelectScreen.routePath,
                       pageBuilder: (context, state) =>
-                          const LanguageSelectScreen(),
+                          const AliasLanguageSelectScreen(),
                     ),
                   ],
                   pageBuilder: (context, state) =>
-                      const MaterialPage(child: WordPackScreen()),
+                      const MaterialPage(child: AliasPacksScreen()),
                 ),
               ],
             ),
@@ -409,44 +409,44 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
           ],
         ),
         ShellRoute(
-          navigatorKey: gameSessionNavigatorKey,
+          navigatorKey: aliasSessionNavigatorKey,
           builder: (context, state, child) {
-            final gameSessionEntity = state.extra as GameSessionEntity?;
-            return GameSessionScreen(
-              gameSessionEntity: gameSessionEntity,
+            final aliasSessionEntity = state.extra as AliasSessionEntity?;
+            return AliasSessionScreen(
+              aliasSessionEntity: aliasSessionEntity,
               child: child,
             );
           },
           routes: [
             GoRoute(
               path:
-                  '${GameSessionScreen.routePath}/${RoundOverviewScreen.routePath}',
-              name: RoundOverviewScreen.routePath,
+                  '${AliasSessionScreen.routePath}/${AliasRoundOverviewScreen.routePath}',
+              name: AliasRoundOverviewScreen.routePath,
               pageBuilder: (context, state) =>
-                  const MaterialPage(child: RoundOverviewScreen()),
+                  const MaterialPage(child: AliasRoundOverviewScreen()),
             ),
             GoRoute(
               path:
-                  '${GameSessionScreen.routePath}/${CountdownScreen.routePath}',
-              name: CountdownScreen.routePath,
+                  '${AliasSessionScreen.routePath}/${AliasCountdownScreen.routePath}',
+              name: AliasCountdownScreen.routePath,
               pageBuilder: (context, state) =>
-                  const MaterialPage(child: CountdownScreen()),
+                  const MaterialPage(child: AliasCountdownScreen()),
             ),
             GoRoute(
               path:
-                  '${GameSessionScreen.routePath}/${CardRoundScreen.routePath}',
-              name: CardRoundScreen.routePath,
+                  '${AliasSessionScreen.routePath}/${AliasCardRoundScreen.routePath}',
+              name: AliasCardRoundScreen.routePath,
               pageBuilder: (context, state) {
-                final session = context.read<GameSessionBloc>().state.session;
+                final session = context.read<AliasSessionBloc>().state.session;
 
                 return NoTransitionPage(
                   child: BlocProvider(
-                    create: (_) => CardRoundBloc(
+                    create: (_) => AliasCardRoundBloc(
                       words: session.remainingWords,
                       wordsPerCard: session.wordsPerCard,
                       soundEnabled: session.soundEnabled,
                     ),
-                    child: CardRoundScreen(
+                    child: AliasCardRoundScreen(
                       initialRoundDuration: session.roundDuration,
                     ),
                   ),
@@ -455,40 +455,40 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
             ),
             GoRoute(
               path:
-                  '${GameSessionScreen.routePath}/${SingleWordRoundScreen.routePath}',
-              name: SingleWordRoundScreen.routePath,
+                  '${AliasSessionScreen.routePath}/${AliasSingleWordRoundScreen.routePath}',
+              name: AliasSingleWordRoundScreen.routePath,
               pageBuilder: (context, state) {
-                final session = context.read<GameSessionBloc>().state.session;
+                final session = context.read<AliasSessionBloc>().state.session;
 
                 return NoTransitionPage(
                   child: BlocProvider(
-                    create: (_) => SingleWordRoundBloc(
+                    create: (_) => AliasSingleWordRoundBloc(
                       words: session.remainingWords,
                       roundDuration: session.roundDuration,
                       allowSkipping: session.allowSkipping,
                       soundEnabled: session.soundEnabled,
                     ),
-                    child: const SingleWordRoundScreen(),
+                    child: const AliasSingleWordRoundScreen(),
                   ),
                 );
               },
             ),
             GoRoute(
               path:
-                  '${GameSessionScreen.routePath}/${RoundReviewScreen.routePath}',
-              name: RoundReviewScreen.routePath,
+                  '${AliasSessionScreen.routePath}/${AliasRoundReviewScreen.routePath}',
+              name: AliasRoundReviewScreen.routePath,
               pageBuilder: (context, state) {
-                final session = context.read<GameSessionBloc>().state.session;
+                final session = context.read<AliasSessionBloc>().state.session;
                 final pending =
                     session.pendingReviewWords ?? const <ReviewedWord>[];
                 return NoTransitionPage(
                   child: BlocProvider(
-                    create: (_) => RoundReviewBloc(
+                    create: (_) => AliasRoundReviewBloc(
                       words: List<ReviewedWord>.from(pending),
-                      gameMode: session.gameMode,
+                      aliasMode: session.aliasMode,
                       wordsPerCard: session.wordsPerCard,
                     ),
-                    child: const RoundReviewScreen(),
+                    child: const AliasRoundReviewScreen(),
                   ),
                 );
               },
@@ -529,13 +529,13 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
           },
         ),
         GoRoute(
-          path: GameSummaryScreen.routePath,
-          name: GameSummaryScreen.routePath,
+          path: AliasSummaryScreen.routePath,
+          name: AliasSummaryScreen.routePath,
           pageBuilder: (context, state) {
             final winningTeamName = state.extra! as String;
 
             return MaterialPage(
-              child: GameSummaryScreen(winningTeamName: winningTeamName),
+              child: AliasSummaryScreen(winningTeamName: winningTeamName),
             );
           },
         ),
