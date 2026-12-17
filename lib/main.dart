@@ -122,6 +122,7 @@ void main() async {
             updateColorSchemeUseCase: sl(),
             updateSoundEnabledUseCase: sl(),
             openStoreListingUseCase: sl(),
+            updateAnalyticsAppLanguageUseCase: sl(),
           )..add(const LoadAppSettings()),
         ),
         // TODO(GEVORG): make AliasTeamSetupBloc available only where needed,

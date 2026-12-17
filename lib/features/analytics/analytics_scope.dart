@@ -6,6 +6,7 @@ import 'package:bardak/features/analytics/domain/repositories/analytics_reposito
 import 'package:bardak/features/analytics/domain/usecases/log_analytics_event_usecase.dart';
 import 'package:bardak/features/analytics/domain/usecases/log_game_end_usecase.dart';
 import 'package:bardak/features/analytics/domain/usecases/log_screen_view_usecase.dart';
+import 'package:bardak/features/analytics/domain/usecases/update_analytics_app_language_usecase.dart';
 import 'package:bardak/features/analytics/domain/usecases/update_analytics_enabled_usecase.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
@@ -24,6 +25,9 @@ void injectAnalyticsScope() {
     )
     ..registerLazySingleton<UpdateAnalyticsEnabledUseCase>(
       () => UpdateAnalyticsEnabledUseCase(sl()),
+    )
+    ..registerLazySingleton<UpdateAnalyticsAppLanguageUseCase>(
+      () => UpdateAnalyticsAppLanguageUseCase(sl()),
     )
     ..registerLazySingleton<AnalyticsRepository>(
       () => AnalyticsRepositoryImpl(

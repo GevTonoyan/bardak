@@ -8,6 +8,9 @@ import 'package:bardak/features/app_review/domain/repositories/app_review_reposi
 ///
 /// Completions are counted per game type, so finishing two Alias games, two
 /// Spy games, or two Sudoku games each independently makes the user eligible.
+///
+/// Returns whether the prompt was requested. The platform decides whether
+/// it is actually shown.
 class RequestReviewIfEligibleUseCase {
   const RequestReviewIfEligibleUseCase(this._appReviewRepository);
 
@@ -17,18 +20,19 @@ class RequestReviewIfEligibleUseCase {
 
   final AppReviewRepository _appReviewRepository;
 
-  Future<void> call(ReviewGame game) async {
+  Future<bool> call(ReviewGame game) async {
     await _appReviewRepository.incrementCompletedGames(game);
 
     final metrics = _appReviewRepository.getMetrics();
     if (!_isEligibleForReview(metrics, game)) {
-      return;
+      return false;
     }
 
     final requested = await _appReviewRepository.requestInAppReview();
     if (requested) {
       await _appReviewRepository.setLastReviewPromptAt(DateTime.now());
     }
+    return requested;
   }
 
   bool _isEligibleForReview(AppReviewMetricsEntity metrics, ReviewGame game) {

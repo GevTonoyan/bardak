@@ -17,6 +17,7 @@ void injectAppReviewScope() {
     ..registerFactory<InAppReviewCubit>(
       () => InAppReviewCubit(
         requestReviewIfEligibleUseCase: sl(),
+        logAnalyticsEventUseCase: sl(),
       ),
     )
     ..registerLazySingleton<RequestReviewIfEligibleUseCase>(

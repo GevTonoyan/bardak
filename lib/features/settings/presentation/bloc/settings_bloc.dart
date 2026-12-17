@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bardak/features/analytics/domain/usecases/update_analytics_app_language_usecase.dart';
 import 'package:bardak/features/app_review/domain/usecases/open_store_listing_usecase.dart';
 import 'package:bardak/features/settings/domain/entities/app_settings_entity.dart';
 import 'package:bardak/features/settings/domain/usecases/get_app_settings_usecase.dart';
@@ -17,6 +18,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     required this._updateColorSchemeUseCase,
     required this._updateSoundEnabledUseCase,
     required this._openStoreListingUseCase,
+    required this._updateAnalyticsAppLanguageUseCase,
   }) : super(
          SettingsState(appSettings: AppSettingsEntity.defaultSettings()),
        ) {
@@ -32,10 +34,14 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final UpdateColorSchemeUseCase _updateColorSchemeUseCase;
   final UpdateSoundEnabledUseCase _updateSoundEnabledUseCase;
   final OpenStoreListingUseCase _openStoreListingUseCase;
+  final UpdateAnalyticsAppLanguageUseCase _updateAnalyticsAppLanguageUseCase;
 
   void _onLoadAppSettings(LoadAppSettings event, Emitter<SettingsState> emit) {
     final settings = _getAppSettingsUseCase();
     emit(SettingsState(appSettings: settings));
+    unawaited(
+      _updateAnalyticsAppLanguageUseCase(settings.locale.name),
+    );
   }
 
   Future<void> _onChangeColorScheme(
@@ -63,6 +69,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     final newSettings = state.appSettings.copyWith(locale: event.locale);
     await _updateLocaleUseCase(event.locale);
     emit(SettingsState(appSettings: newSettings));
+    unawaited(_updateAnalyticsAppLanguageUseCase(event.locale.name));
   }
 
   Future<void> _onChangeSoundEnabled(

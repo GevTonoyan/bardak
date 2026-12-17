@@ -10,6 +10,9 @@ import 'package:bardak/core/app_ui/widgets/app_screen_header.dart';
 import 'package:bardak/core/app_ui/widgets/app_waiting_dots.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/invite_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/bloc/waiting_room/sea_battle_waiting_room_bloc.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/bloc/waiting_room/sea_battle_waiting_room_event.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/bloc/waiting_room/sea_battle_waiting_room_state.dart';
@@ -187,6 +190,9 @@ class _Invite extends StatelessWidget {
   }
 
   Future<void> _share(BuildContext context) async {
+    context.read<AnalyticsBloc>().add(
+      const LogAnalytics(ShareInviteEvent(method: .shareSheet)),
+    );
     // iPads anchor the share sheet to the button that opened it.
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
@@ -272,6 +278,9 @@ class _LinkFieldState extends State<_LinkField> {
   }
 
   Future<void> _copy() async {
+    context.read<AnalyticsBloc>().add(
+      const LogAnalytics(ShareInviteEvent(method: .copyLink)),
+    );
     await Clipboard.setData(ClipboardData(text: widget.link.toString()));
     if (!mounted) return;
     await showAppNotification(

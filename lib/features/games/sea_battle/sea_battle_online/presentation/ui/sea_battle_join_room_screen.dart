@@ -3,6 +3,9 @@ import 'package:bardak/core/app_ui/widgets/app_loader.dart';
 import 'package:bardak/core/app_ui/widgets/app_screen_header.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/invite_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/exceptions/sea_battle_room_exception.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/bloc/join_room/sea_battle_join_room_bloc.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/presentation/bloc/join_room/sea_battle_join_room_event.dart';
@@ -27,13 +30,18 @@ class SeaBattleJoinRoomScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<SeaBattleJoinRoomBloc, SeaBattleJoinRoomState>(
       listenWhen: (previous, current) => current is SeaBattleJoinRoomJoined,
-      listener: (context, state) => context.pushReplacementNamed(
-        SeaBattlePlacementScreen.routePath,
-        extra: SeaBattlePlacementArgs(
-          mode: .online,
-          room: (state as SeaBattleJoinRoomJoined).room,
-        ),
-      ),
+      listener: (context, state) {
+        context.read<AnalyticsBloc>().add(
+          const LogAnalytics(JoinGroupEvent()),
+        );
+        context.pushReplacementNamed(
+          SeaBattlePlacementScreen.routePath,
+          extra: SeaBattlePlacementArgs(
+            mode: .online,
+            room: (state as SeaBattleJoinRoomJoined).room,
+          ),
+        );
+      },
       child: GradientBackground(
         child: SafeArea(
           child: Padding(
