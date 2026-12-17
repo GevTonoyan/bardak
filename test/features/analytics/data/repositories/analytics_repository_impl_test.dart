@@ -89,6 +89,24 @@ void main() {
     );
   });
 
+  test('records the app language as a user property', () async {
+    when(
+      () => remoteDataSource.updateUserProperty(
+        name: any(named: 'name'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) async {});
+
+    await repository.updateAppLanguage('am');
+
+    verify(
+      () => remoteDataSource.updateUserProperty(
+        name: 'app_language',
+        value: 'am',
+      ),
+    ).called(1);
+  });
+
   group('finished games', () {
     test('are counted on from what the phone remembers', () async {
       when(() => localDataSource.getGamesFinished()).thenReturn(2);

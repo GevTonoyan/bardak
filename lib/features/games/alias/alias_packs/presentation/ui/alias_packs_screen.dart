@@ -163,6 +163,7 @@ class _Success extends StatelessWidget {
       LogAnalytics(
         GameStartEvent.alias(
           mode: session.aliasMode.name,
+          pack: pack.id,
           teams: session.teams.length,
           roundDuration: session.roundDuration,
           pointsToWin: session.pointsToWin,

@@ -15,8 +15,10 @@ final class GameStartEvent extends AnalyticsEvent {
     this.setup = const {},
   });
 
+  /// An Alias game with the words of the pack with id [pack].
   GameStartEvent.alias({
     required String mode,
+    required String pack,
     required int teams,
     required int roundDuration,
     required int pointsToWin,
@@ -24,19 +26,25 @@ final class GameStartEvent extends AnalyticsEvent {
          game: .alias,
          mode: mode,
          setup: {
+           'pack': pack,
            'teams': teams,
            'round_duration': roundDuration,
            'points_to_win': pointsToWin,
          },
        );
 
+  /// A Spy game with the pack with id [pack]. A pack the player made is
+  /// sent as `custom`: its id means nothing outside their phone.
   GameStartEvent.spy({
+    required String pack,
+    required bool isCustomPack,
     required int players,
     required int spies,
     required int roundDuration,
   }) : this._(
          game: .spy,
          setup: {
+           'pack': isCustomPack ? 'custom' : pack,
            'players': players,
            'spies': spies,
            'round_duration': roundDuration,

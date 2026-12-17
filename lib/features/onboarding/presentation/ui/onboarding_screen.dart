@@ -5,6 +5,9 @@ import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/text_with_border.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
+import 'package:bardak/features/analytics/domain/entities/events/onboarding_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:bardak/features/onboarding/presentation/bloc/onboarding_event.dart';
 import 'package:bardak/features/onboarding/presentation/bloc/onboarding_state.dart';
@@ -35,7 +38,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _index = 0;
   bool _isLeaving = false;
 
+  /// Whether the player skipped before the last page.
+  bool _isSkipped = false;
+
   bool get _isLastPage => _index == OnboardingScreen._pageCount - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<AnalyticsBloc>().add(
+      const LogAnalytics(TutorialBeginEvent()),
+    );
+  }
 
   @override
   void dispose() {
@@ -43,13 +57,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _complete() {
+  void _complete({required bool isSkipped}) {
+    _isSkipped = isSkipped;
     context.read<OnboardingBloc>().add(const CompleteOnboarding());
   }
 
   void _onButtonPressed() {
     if (_isLastPage) {
-      _complete();
+      _complete(isSkipped: false);
       return;
     }
 
@@ -68,7 +83,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return BlocListener<OnboardingBloc, OnboardingState>(
       listenWhen: (previous, current) =>
           !previous.isCompleted && current.isCompleted,
-      listener: (context, _) => setState(() => _isLeaving = true),
+      listener: (context, _) {
+        context.read<AnalyticsBloc>().add(
+          LogAnalytics(TutorialCompleteEvent(isSkipped: _isSkipped)),
+        );
+        setState(() => _isLeaving = true);
+      },
       // Splash appears without a transition, so the content fades out
       // first and only the shared gradient remains underneath its logo.
       child: GradientBackground(
@@ -137,7 +157,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       // stays put.
                       Visibility.maintain(
                         visible: !_isLastPage,
-                        child: _SkipLink(onTap: _complete),
+                        child: _SkipLink(
+                          onTap: () => _complete(isSkipped: true),
+                        ),
                       ),
                       SizedBox(height: 4 + bottomInset),
                     ],

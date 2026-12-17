@@ -4,6 +4,9 @@ import 'package:bardak/core/app_ui/widgets/app_icon_button.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
+import 'package:bardak/features/analytics/domain/entities/events/app_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_state.dart';
@@ -152,7 +155,13 @@ class _ThemesScreenState extends State<ThemesScreen> {
   }
 
   void _selectTheme(AppColorScheme scheme) {
-    context.read<SettingsBloc>().add(ChangeColorScheme(colorScheme: scheme));
+    final settingsBloc = context.read<SettingsBloc>();
+    if (settingsBloc.state.appSettings.colorScheme != scheme) {
+      context.read<AnalyticsBloc>().add(
+        LogAnalytics(ThemeChangedEvent(theme: scheme.name, picker: .themes)),
+      );
+    }
+    settingsBloc.add(ChangeColorScheme(colorScheme: scheme));
   }
 }
 

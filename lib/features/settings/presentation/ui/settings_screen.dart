@@ -9,6 +9,9 @@ import 'package:bardak/core/app_ui/widgets/language_icon.dart';
 import 'package:bardak/core/app_ui/widgets/smart_number_text.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/localizations/app_locale.dart';
+import 'package:bardak/features/analytics/domain/entities/events/app_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_event.dart';
 import 'package:bardak/features/themes/presentation/ui/themes_screen.dart';
@@ -111,6 +114,9 @@ class SettingsScreenBody extends StatelessWidget {
               label: l10n.rateApp,
               trailing: const _Chevron(),
               onTap: () {
+                context.read<AnalyticsBloc>().add(
+                  const LogAnalytics(StoreListingOpenedEvent()),
+                );
                 settingsBloc.add(const OpenStoreListing());
               },
             ),

@@ -10,6 +10,9 @@ import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
+import 'package:bardak/features/analytics/domain/entities/events/app_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/spy/spy_packs/domain/entities/spy_pack_entity.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_bloc.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_event.dart';
@@ -76,6 +79,11 @@ class _SpyPackEditorScreenState extends State<SpyPackEditorScreen> {
   }
 
   void _save() {
+    if (widget.initialPack == null) {
+      context.read<AnalyticsBloc>().add(
+        LogAnalytics(SpyPackCreatedEvent(words: _words.length)),
+      );
+    }
     context.read<SpyPacksBloc>().add(
       SaveSpyPack(
         id: widget.initialPack?.id,

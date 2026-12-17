@@ -52,6 +52,8 @@ class _SpyPacksScreenState extends State<SpyPacksScreen> {
               context.read<AnalyticsBloc>().add(
                 LogAnalytics(
                   GameStartEvent.spy(
+                    pack: state.session.pack.id,
+                    isCustomPack: state.session.pack.isCustom,
                     players: state.session.players.length,
                     spies: state.session.players
                         .where((player) => player.isSpy)

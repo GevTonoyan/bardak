@@ -1,5 +1,6 @@
 import 'package:bardak/core/app_ui/theme/colors/app_color_scheme.dart';
 import 'package:bardak/core/localizations/app_locale.dart';
+import 'package:bardak/features/analytics/domain/usecases/update_analytics_app_language_usecase.dart';
 import 'package:bardak/features/app_review/domain/usecases/open_store_listing_usecase.dart';
 import 'package:bardak/features/settings/domain/entities/app_settings_entity.dart';
 import 'package:bardak/features/settings/domain/usecases/get_app_settings_usecase.dart';
@@ -22,6 +23,9 @@ class _MockUpdateSoundEnabled extends Mock
 
 class _MockOpenStoreListing extends Mock implements OpenStoreListingUseCase {}
 
+class _MockUpdateAnalyticsAppLanguage extends Mock
+    implements UpdateAnalyticsAppLanguageUseCase {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(AppColorScheme.main);
@@ -33,6 +37,7 @@ void main() {
   late _MockUpdateColorScheme updateColorScheme;
   late _MockUpdateSoundEnabled updateSoundEnabled;
   late _MockOpenStoreListing openStoreListing;
+  late _MockUpdateAnalyticsAppLanguage updateAnalyticsAppLanguage;
 
   setUp(() {
     getAppSettings = _MockGetAppSettings();
@@ -40,6 +45,8 @@ void main() {
     updateColorScheme = _MockUpdateColorScheme();
     updateSoundEnabled = _MockUpdateSoundEnabled();
     openStoreListing = _MockOpenStoreListing();
+    updateAnalyticsAppLanguage = _MockUpdateAnalyticsAppLanguage();
+    when(() => updateAnalyticsAppLanguage(any())).thenAnswer((_) async {});
   });
 
   SettingsBloc buildBloc() => SettingsBloc(
@@ -48,6 +55,7 @@ void main() {
     updateColorSchemeUseCase: updateColorScheme,
     updateSoundEnabledUseCase: updateSoundEnabled,
     openStoreListingUseCase: openStoreListing,
+    updateAnalyticsAppLanguageUseCase: updateAnalyticsAppLanguage,
   );
 
   test(
@@ -64,6 +72,7 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.appSettings, persisted);
+      verify(() => updateAnalyticsAppLanguage('ru')).called(1);
     },
   );
 
@@ -99,6 +108,7 @@ void main() {
 
     expect(bloc.state.appSettings.locale, AppLocale.am);
     verify(() => updateLocale(AppLocale.am)).called(1);
+    verify(() => updateAnalyticsAppLanguage('am')).called(1);
   });
 
   test('ChangeSoundEnabled persists and applies the flag', () async {

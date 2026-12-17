@@ -18,6 +18,8 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   final AnalyticsRemoteDataSource _remoteDataSource;
   final AnalyticsLocalDataSource _localDataSource;
 
+  static const _appLanguageProperty = 'app_language';
+
   @override
   Future<void> logEvent(AnalyticsEvent event) => _send(
     'event ${event.name} ${event.parameters}',
@@ -34,6 +36,15 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   Future<void> updateAnalyticsEnabled({required bool isEnabled}) => _send(
     isEnabled ? 'enabled' : 'disabled',
     () => _remoteDataSource.updateAnalyticsEnabled(isEnabled: isEnabled),
+  );
+
+  @override
+  Future<void> updateAppLanguage(String languageCode) => _send(
+    'user property $_appLanguageProperty $languageCode',
+    () => _remoteDataSource.updateUserProperty(
+      name: _appLanguageProperty,
+      value: languageCode,
+    ),
   );
 
   @override

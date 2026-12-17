@@ -1,5 +1,8 @@
 import 'package:bardak/core/app_ui/theme/colors/app_color_scheme.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/app_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_event.dart';
 import 'package:bardak/features/settings/presentation/bloc/settings_state.dart';
@@ -31,9 +34,21 @@ class OnboardingThemePicker extends StatelessWidget {
                   _Swatch(
                     scheme: scheme,
                     isSelected: scheme == selected,
-                    onTap: () => context.read<SettingsBloc>().add(
-                      ChangeColorScheme(colorScheme: scheme),
-                    ),
+                    onTap: () {
+                      if (scheme != selected) {
+                        context.read<AnalyticsBloc>().add(
+                          LogAnalytics(
+                            ThemeChangedEvent(
+                              theme: scheme.name,
+                              picker: .onboarding,
+                            ),
+                          ),
+                        );
+                      }
+                      context.read<SettingsBloc>().add(
+                        ChangeColorScheme(colorScheme: scheme),
+                      );
+                    },
                   ),
               ],
             ),

@@ -59,7 +59,10 @@ void main() {
         () => repository.getMetrics(),
       ).thenReturn(metrics(gamesCompleted: 1));
 
-      await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias);
+      expect(
+        await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias),
+        isFalse,
+      );
 
       verifyNever(() => repository.requestInAppReview());
     });
@@ -93,7 +96,10 @@ void main() {
       when(() => repository.getMetrics()).thenReturn(metrics());
       when(() => repository.requestInAppReview()).thenAnswer((_) async => true);
 
-      await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias);
+      expect(
+        await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias),
+        isTrue,
+      );
 
       verify(() => repository.requestInAppReview()).called(1);
       verify(() => repository.setLastReviewPromptAt(any())).called(1);
@@ -116,7 +122,10 @@ void main() {
         () => repository.requestInAppReview(),
       ).thenAnswer((_) async => false);
 
-      await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias);
+      expect(
+        await RequestReviewIfEligibleUseCase(repository)(ReviewGame.alias),
+        isFalse,
+      );
 
       verifyNever(() => repository.setLastReviewPromptAt(any()));
     });

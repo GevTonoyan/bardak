@@ -7,6 +7,10 @@ abstract interface class AnalyticsRemoteDataSource {
   Future<void> logScreenView(String screenName);
 
   Future<void> updateAnalyticsEnabled({required bool isEnabled});
+
+  /// Sets what analytics knows about the player under [name], kept on
+  /// every event they send from now on.
+  Future<void> updateUserProperty({required String name, String? value});
 }
 
 class AnalyticsRemoteDataSourceImpl implements AnalyticsRemoteDataSource {
@@ -32,4 +36,8 @@ class AnalyticsRemoteDataSourceImpl implements AnalyticsRemoteDataSource {
   @override
   Future<void> updateAnalyticsEnabled({required bool isEnabled}) =>
       _analytics.setAnalyticsCollectionEnabled(isEnabled);
+
+  @override
+  Future<void> updateUserProperty({required String name, String? value}) =>
+      _analytics.setUserProperty(name: name, value: value);
 }
