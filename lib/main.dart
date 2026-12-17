@@ -11,6 +11,9 @@ import 'package:bardak/core/localizations/l10n/app_localizations.dart';
 import 'package:bardak/core/logging/app_bloc_observer.dart';
 import 'package:bardak/core/router/app_router.dart';
 import 'package:bardak/core/router/invite_links.dart';
+import 'package:bardak/features/analytics/domain/usecases/update_analytics_enabled_usecase.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/screen_view_tracker.dart';
 import 'package:bardak/features/app_review/domain/usecases/record_app_opened_usecase.dart';
 import 'package:bardak/features/app_review/presentation/cubit/in_app_review_cubit.dart';
 import 'package:bardak/features/games/alias/alias_packs/presentation/bloc/alias_packs_bloc.dart';
@@ -30,6 +33,7 @@ import 'package:bardak/features/settings/presentation/bloc/settings_state.dart';
 import 'package:bardak/features/splash/presentation/splash_screen.dart';
 import 'package:bardak/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -61,6 +65,14 @@ void main() async {
   await injectDependencies();
   unawaited(sl<RecordAppOpenedUseCase>()());
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Off by default in the native configs: only release builds send, so
+  // development never mixes into real players' numbers. To check events
+  // in Firebase DebugView, run with --dart-define=ANALYTICS=true.
+  unawaited(
+    sl<UpdateAnalyticsEnabledUseCase>()(
+      isEnabled: kReleaseMode || const bool.fromEnvironment('ANALYTICS'),
+    ),
+  );
 
   await Hive.initFlutter();
 
@@ -77,6 +89,8 @@ void main() async {
   );
   // Listens for the app's whole life, so it is never cancelled.
   listenToInviteLinks(appRouter, appLinks: appLinks, initialLink: initialLink);
+  // Tracks for the app's whole life, so it is never stopped.
+  ScreenViewTracker(router: appRouter, logScreenViewUseCase: sl()).start();
 
   runApp(
     MultiBlocProvider(
@@ -94,6 +108,12 @@ void main() async {
         // review use case, so a single lazy instance serves every game screen.
         BlocProvider(
           create: (_) => sl<InAppReviewCubit>(),
+        ),
+        BlocProvider(
+          create: (_) => AnalyticsBloc(
+            logAnalyticsEventUseCase: sl(),
+            logGameEndUseCase: sl(),
+          ),
         ),
         BlocProvider(
           create: (_) => SettingsBloc(

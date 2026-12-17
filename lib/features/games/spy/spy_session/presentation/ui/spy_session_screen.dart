@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/spy/spy_session/domain/entities/spy_session_entity.dart';
 import 'package:bardak/features/games/spy/spy_session/presentation/bloc/spy_session_bloc.dart';
 import 'package:flutter/material.dart';
@@ -51,20 +54,40 @@ class _SpySessionScreenState extends State<SpySessionScreen> {
       );
     }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        unawaited(
-          showExitGameSheet(
-            context: context,
-            onConfirm: () => context.pop(),
-          ),
-        );
-      },
-      child: BlocProvider(
-        create: (_) => SpySessionBloc(initialSession: session),
-        child: widget.child,
+    return BlocProvider(
+      create: (_) => SpySessionBloc(initialSession: session),
+      // Below the provider, so leaving can tell how far the round got.
+      child: Builder(
+        builder: (context) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            unawaited(
+              showExitGameSheet(
+                context: context,
+                onConfirm: () {
+                  final isRevealCompleted = context
+                      .read<SpySessionBloc>()
+                      .state
+                      .session
+                      .isRevealCompleted;
+                  context.read<AnalyticsBloc>().add(
+                    LogAnalytics(
+                      GameQuitEvent(
+                        game: .spy,
+                        stage: isRevealCompleted
+                            ? 'interrogation'
+                            : 'role_reveal',
+                      ),
+                    ),
+                  );
+                  context.pop();
+                },
+              ),
+            );
+          },
+          child: widget.child,
+        ),
       ),
     );
   }

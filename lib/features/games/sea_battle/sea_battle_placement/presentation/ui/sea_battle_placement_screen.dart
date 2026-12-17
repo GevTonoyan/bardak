@@ -4,6 +4,9 @@ import 'package:bardak/core/app_ui/widgets/app_button/app_button.dart';
 import 'package:bardak/core/app_ui/widgets/app_screen_header.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/domain/entities/board_coordinate.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_game/presentation/ui/screens/sea_battle_game_screen.dart';
 import 'package:bardak/features/games/sea_battle/sea_battle_online/domain/entities/sea_battle_room_entity.dart';
@@ -100,17 +103,26 @@ class _ConfirmButton extends StatelessWidget {
   void _confirm(BuildContext context) {
     switch (mode) {
       case .solo:
+        final botDifficulty = context
+            .read<SeaBattleSettingsBloc>()
+            .state
+            .seaBattleSettings
+            .botDifficulty;
+        context.read<AnalyticsBloc>().add(
+          LogAnalytics(
+            GameStartEvent.seaBattle(
+              mode: SeaBattleMode.solo.name,
+              botDifficulty: botDifficulty.name,
+            ),
+          ),
+        );
         // The battle replaces placement, so leaving it goes back to the
         // settings rather than to a finished placement.
         context.pushReplacementNamed(
           SeaBattleGameScreen.routePath,
           extra: SeaBattleGameArgs(
             playerFleet: context.read<ShipPlacementBloc>().state.fleet,
-            botDifficulty: context
-                .read<SeaBattleSettingsBloc>()
-                .state
-                .seaBattleSettings
-                .botDifficulty,
+            botDifficulty: botDifficulty,
           ),
         );
       case .online:

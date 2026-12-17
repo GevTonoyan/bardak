@@ -8,6 +8,9 @@ import 'package:bardak/core/app_ui/widgets/highlighted_text.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/alias/alias_session/domain/entities/alias_session_entity.dart';
 import 'package:bardak/features/games/alias/alias_session/presentation/bloc/alias_session_bloc/alias_session_bloc.dart';
 import 'package:bardak/features/games/alias/alias_session/presentation/ui/alias_countdown_screen.dart';
@@ -43,7 +46,18 @@ class AliasRoundOverviewScreen extends StatelessWidget {
                 onTap: () async {
                   await showExitGameSheet(
                     context: context,
-                    onConfirm: () => context.pop(),
+                    onConfirm: () {
+                      context.read<AnalyticsBloc>().add(
+                        LogAnalytics(
+                          GameQuitEvent(
+                            game: .alias,
+                            mode: session.aliasMode.name,
+                            stage: 'round_${session.currentRoundIndex + 1}',
+                          ),
+                        ),
+                      );
+                      context.pop();
+                    },
                   );
                 },
               ),

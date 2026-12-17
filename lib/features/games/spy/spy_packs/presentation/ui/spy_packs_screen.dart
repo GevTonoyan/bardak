@@ -8,6 +8,9 @@ import 'package:bardak/core/app_ui/widgets/language_icon.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/localizations/app_locale.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/spy/spy_packs/domain/entities/spy_pack_entity.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_bloc.dart';
 import 'package:bardak/features/games/spy/spy_packs/presentation/bloc/spy_packs_event.dart';
@@ -46,6 +49,17 @@ class _SpyPacksScreenState extends State<SpyPacksScreen> {
           listenWhen: (_, current) => current is SpyGameReady,
           listener: (context, state) {
             if (state is SpyGameReady) {
+              context.read<AnalyticsBloc>().add(
+                LogAnalytics(
+                  GameStartEvent.spy(
+                    players: state.session.players.length,
+                    spies: state.session.players
+                        .where((player) => player.isSpy)
+                        .length,
+                    roundDuration: state.session.roundDuration,
+                  ),
+                ),
+              );
               context.goNamed(
                 SpyRoleRevealScreen.routePath,
                 extra: state.session,

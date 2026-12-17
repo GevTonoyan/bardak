@@ -8,6 +8,10 @@ import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
 import 'package:bardak/core/generated/assets/assets.gen.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/domain/entities/game_outcome.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/presentation/bloc/sudoku_bloc.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/presentation/bloc/sudoku_event.dart';
 import 'package:bardak/features/games/sudoku/sudoku_game/presentation/bloc/sudoku_state.dart';
@@ -39,12 +43,28 @@ class _SudokuScreenState extends State<SudokuScreen> {
   Timer? _timer;
   SudokuBloc? _sudokuBloc;
   SudokuSettingsBloc? _settingsBloc;
+  AnalyticsBloc? _analyticsBloc;
+
+  /// Whether the game was won or lost; leaving before that is a quit.
+  bool _isEnded = false;
 
   @override
   void initState() {
     super.initState();
     _sudokuBloc = context.read<SudokuBloc>();
     _settingsBloc = context.read<SudokuSettingsBloc>();
+    _analyticsBloc = context.read<AnalyticsBloc>();
+    final state = _sudokuBloc!.state;
+    _analyticsBloc?.add(
+      LogAnalytics(
+        GameStartEvent.sudoku(
+          boardSize: state.boardSize.name,
+          difficulty: state.boardSize.usesDifficulty
+              ? state.difficulty.name
+              : null,
+        ),
+      ),
+    );
     // The bloc owns the elapsed time (so it survives a resume); the
     // screen only supplies the heartbeat.
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -58,7 +78,29 @@ class _SudokuScreenState extends State<SudokuScreen> {
     // The settings sheet shows a Continue button when a game can be
     // resumed; leaving this screen is when that answer changes.
     _settingsBloc?.add(const RefreshSavedGame());
+    // Here rather than on the exit button: the back gesture leaves
+    // without asking.
+    if (!_isEnded) {
+      _analyticsBloc?.add(
+        LogAnalytics(
+          GameQuitEvent(game: .sudoku, mode: _sudokuBloc?.state.boardSize.name),
+        ),
+      );
+    }
     super.dispose();
+  }
+
+  void _logEnd(GameOutcome outcome) {
+    _isEnded = true;
+    _analyticsBloc?.add(
+      LogGameEnd(
+        GameEndEvent(
+          game: .sudoku,
+          mode: _sudokuBloc?.state.boardSize.name,
+          outcome: outcome,
+        ),
+      ),
+    );
   }
 
   /// Confirms before abandoning the puzzle — same semantics as the exit
@@ -97,6 +139,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
               previous.winRecord == null && current.winRecord != null,
           listener: (context, state) {
             _timer?.cancel();
+            _logEnd(.won);
             context.pushReplacementNamed(
               SudokuWinScreen.routePath,
               extra: SudokuWinArgs(
@@ -112,6 +155,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
               !previous.isGameOver && current.isGameOver,
           listener: (context, state) {
             _timer?.cancel();
+            _logEnd(.lost);
             context.pushReplacementNamed(SudokuGameOverScreen.routePath);
           },
         ),

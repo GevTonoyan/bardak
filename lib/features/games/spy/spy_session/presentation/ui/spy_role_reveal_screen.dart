@@ -7,6 +7,9 @@ import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/app_ui/widgets/smart_number_text.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/spy/spy_session/domain/entities/spy_session_entity.dart';
 import 'package:bardak/features/games/spy/spy_session/presentation/bloc/spy_session_bloc.dart';
 import 'package:bardak/features/games/spy/spy_session/presentation/bloc/spy_session_event.dart';
@@ -88,7 +91,14 @@ class _SpyRoleRevealScreenState extends State<SpyRoleRevealScreen> {
                     onTap: () async {
                       await showExitGameSheet(
                         context: context,
-                        onConfirm: () => context.goNamed(HomeScreen.routePath),
+                        onConfirm: () {
+                          context.read<AnalyticsBloc>().add(
+                            const LogAnalytics(
+                              GameQuitEvent(game: .spy, stage: 'role_reveal'),
+                            ),
+                          );
+                          context.goNamed(HomeScreen.routePath);
+                        },
                       );
                     },
                   ),

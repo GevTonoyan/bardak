@@ -3,6 +3,9 @@ import 'package:bardak/core/app_ui/widgets/round_header.dart';
 import 'package:bardak/core/app_ui/widgets/screen_background.dart';
 import 'package:bardak/core/app_ui/widgets/show_confirm_sheet.dart';
 import 'package:bardak/core/extensions/context_extension.dart';
+import 'package:bardak/features/analytics/domain/entities/events/game_events.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:bardak/features/analytics/presentation/bloc/analytics_event.dart';
 import 'package:bardak/features/games/spy/spy_session/presentation/bloc/spy_session_bloc.dart';
 import 'package:bardak/features/games/spy/spy_session/presentation/ui/spy_result_screen.dart';
 import 'package:bardak/features/home/presentation/ui/home_screen.dart';
@@ -18,8 +21,15 @@ class SpyInterrogationScreen extends StatelessWidget {
 
   static const routePath = 'spyInterrogation';
 
-  void _finishGame(BuildContext context) {
+  /// Ends the round, [isTimeUp] when the timer ran out rather than the
+  /// players stopping it.
+  void _finishGame(BuildContext context, {required bool isTimeUp}) {
     final session = context.read<SpySessionBloc>().state.session;
+    context.read<AnalyticsBloc>().add(
+      LogGameEnd(
+        GameEndEvent(game: .spy, outcome: isTimeUp ? .timeUp : .stopped),
+      ),
+    );
     context.goNamed(SpyResultScreen.routePath, extra: session);
   }
 
@@ -28,7 +38,12 @@ class SpyInterrogationScreen extends StatelessWidget {
   Future<void> _confirmExitGame(BuildContext context) async {
     await showExitGameSheet(
       context: context,
-      onConfirm: () => context.goNamed(HomeScreen.routePath),
+      onConfirm: () {
+        context.read<AnalyticsBloc>().add(
+          const LogAnalytics(GameQuitEvent(game: .spy, stage: 'interrogation')),
+        );
+        context.goNamed(HomeScreen.routePath);
+      },
     );
   }
 
@@ -53,7 +68,7 @@ class SpyInterrogationScreen extends StatelessWidget {
             RoundHeader(
               initialRoundDuration: session.roundDuration,
               isSoundEnabled: soundEnabled,
-              onRoundComplete: () => _finishGame(context),
+              onRoundComplete: () => _finishGame(context, isTimeUp: true),
               onPauseChanged: (_) {},
               formatTimerAsMinutes: true,
               // Spy rounds run for minutes, so warn earlier than alias.
@@ -83,7 +98,7 @@ class SpyInterrogationScreen extends StatelessWidget {
                   child: AppButton(
                     label: l10n.round_stop_confirm,
                     color: colors.red,
-                    onPressed: () => _finishGame(context),
+                    onPressed: () => _finishGame(context, isTimeUp: false),
                   ),
                 ),
               ),
