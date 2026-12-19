@@ -21,10 +21,9 @@ jobs:
     # environment, so it is set here rather than in the caller.
     environment: production
     timeout-minutes: 60
-    env:
-      # Builds Analytics without the advertising ID (IDFA): the app shows
-      # no ads, so it needs no App Tracking Transparency prompt.
-      FIREBASE_ANALYTICS_WITHOUT_ADID: 'true'
+    # No FIREBASE_ANALYTICS_WITHOUT_ADID here: Firebase iOS SDK 12 dropped the
+    # FirebaseAnalyticsWithoutAdIdSupport product it selects, and its default
+    # FirebaseAnalytics product already leaves out the advertising ID (IDFA).
     steps:
       - uses: actions/checkout@v7
 
